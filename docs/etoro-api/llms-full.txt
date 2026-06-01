@@ -1,0 +1,2598 @@
+# SKILL.md
+Source: https://api-portal.etoro.com/ai-agents/etoro-skill
+
+Agent Skill for accessing the eToro API
+
+This page provides the eToro [Agent Skill](https://agentskills.io). You can use it to connect [OpenClaw](https://openclaw.ai) to your eToro account.
+
+## Usage
+
+Send this prompt to your agent to install the skill:
+
+```
+Please install the skill at https://skills.bullaware.com/etoro-api/SKILL.md and follow the instructions.
+```
+
+## What this skill enables
+
+* Allow **OpenClaw** to access your portfolio and trade on your behalf (depending on your keys permissions).
+* Market data access (instruments, prices, historical data)
+* Portfolio and trading information
+* Social and feed features
+* Trade execution (demo and real, based on key permissions)
+
+## Skill details
+
+* Name: eToro API
+* Version: 1.0.0
+* Base URL: `https://public-api.etoro.com/api/v1`
+* Authentication: `x-api-key`, `x-user-key`, and `x-request-id` headers
+
+
+# Create Agent Portfolio
+Source: https://api-portal.etoro.com/api-reference/agent-portfolios/create-agent-portfolio
+
+/api-reference/openapi.json post /api/v1/agent-portfolios
+Creates a new agent-portfolio — a dedicated user account that receives its own fixed virtual balance (returned in agentPortfolioVirtualBalance). IMPORTANT: investmentAmountInUsd is the amount deducted from YOUR (the caller's) account balance to copy-trade this agent-portfolio — it is NOT the agent-portfolio's own balance. Positions are mirrored proportionally: e.g. if you invest $2,000 and agentPortfolioVirtualBalance is $10,000, each position is copied at 20% of its size into your account.
+
+
+
+# Create User Token
+Source: https://api-portal.etoro.com/api-reference/agent-portfolios/create-user-token
+
+/api-reference/openapi.json post /api/v1/agent-portfolios/{agentPortfolioId}/user-tokens
+Creates a new user token for the specified agent-portfolio.
+
+
+
+# Delete Agent Portfolio
+Source: https://api-portal.etoro.com/api-reference/agent-portfolios/delete-agent-portfolio
+
+/api-reference/openapi.json delete /api/v1/agent-portfolios/{agentPortfolioId}
+Permanently removes a agent-portfolio by revoking all user tokens, stopping the copy mirror, and deleting from storage.
+
+
+
+# Delete User Token
+Source: https://api-portal.etoro.com/api-reference/agent-portfolios/delete-user-token
+
+/api-reference/openapi.json delete /api/v1/agent-portfolios/{agentPortfolioId}/user-tokens/{userTokenId}
+Permanently revokes the specified user token from a agent-portfolio.
+
+
+
+# Get Agent Portfolios
+Source: https://api-portal.etoro.com/api-reference/agent-portfolios/get-agent-portfolios
+
+/api-reference/openapi.json get /api/v1/agent-portfolios
+Retrieves all agent-portfolios belonging to the authenticated user.
+
+
+
+# Update User Token
+Source: https://api-portal.etoro.com/api-reference/agent-portfolios/update-user-token
+
+/api-reference/openapi.json patch /api/v1/agent-portfolios/{agentPortfolioId}/user-tokens/{userTokenId}
+Updates the settings of an existing user token for a agent-portfolio. At least one field must be provided.
+
+
+
+# Discover instruments
+Source: https://api-portal.etoro.com/api-reference/asset-explorer/discover-instruments
+
+/api-reference/openapi.json get /api/v1/instruments/discover
+Retrieve a paginated list of instruments with optional sorting, field projection, and arbitrary field filters. Filters are applied by adding any of the supported field names as a query parameter (e.g. `exchangeName=NASDAQ`). Suffixing a field name with `Min` or `Max` applies a greater-than or less-than filter respectively (e.g. `peRatioMin=10`, `marketCapMax=1000000000`). The set of supported field names is fixed and is documented under the `Instrument` schema.
+
+
+
+# Get an instrument by symbol
+Source: https://api-portal.etoro.com/api-reference/asset-explorer/get-an-instrument-by-symbol
+
+/api-reference/openapi.json get /api/v1/instruments/{symbol}
+Retrieve a single instrument by its trading symbol. Use the `fields` query parameter to project a subset of `Instrument` fields.
+
+
+
+# Get an instrument by symbol using a field shortener
+Source: https://api-portal.etoro.com/api-reference/asset-explorer/get-an-instrument-by-symbol-using-a-field-shortener
+
+/api-reference/openapi.json get /api/v1/instruments/{symbol}/{shortener}
+Retrieve a single instrument by its trading symbol, restricted to the field set defined by the given shortener preset. The `fields` query parameter can further narrow the projection to a subset of the shortener's fields.
+
+
+
+# Create a comment on a post
+Source: https://api-portal.etoro.com/api-reference/comments/create-a-comment-on-a-post
+
+/api-reference/openapi.json post /api/v1/reactions/{postId}/comment
+Creates a new comment on a specific discussion post. Comments can include text, mentions, tags, and attachments.
+
+
+
+# Cancels a Market-if-touched order that has not yet been executed.
+Source: https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-if-touched-order-that-has-not-yet-been-executed
+
+/api-reference/openapi.json delete /api/v1/trading/execution/demo/limit-orders/{orderId}
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to cancel a Market-if-touched order before it is executed. Once canceled, the order will no longer be processed.
+
+
+
+# Cancels a Market-if-touched order that has not yet been executed.
+Source: https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-if-touched-order-that-has-not-yet-been-executed-1
+
+/api-reference/openapi.json delete /api/v1/trading/execution/limit-orders/{orderId}
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to cancel a Market-if-touched order before it is executed. Once canceled, the order will no longer be processed.
+
+
+
+# Cancels a market order for open before it is executed.
+Source: https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-order-for-open-before-it-is-executed
+
+/api-reference/openapi.json delete /api/v1/trading/execution/demo/market-open-orders/{orderId}
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to cancel a market order for open before execution. If the order has already been processed, cancellation will not be possible.
+
+
+
+# Cancels a market order for open before it is executed.
+Source: https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-order-for-open-before-it-is-executed-1
+
+/api-reference/openapi.json delete /api/v1/trading/execution/market-open-orders/{orderId}
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to cancel a market order for open before execution. If the order has already been processed, cancellation will not be possible.
+
+
+
+# Create a market order to open a position by specifying the amount of cash you would like to use in the trade.
+Source: https://api-portal.etoro.com/api-reference/deprecated/create-a-market-order-to-open-a-position-by-specifying-the-amount-of-cash-you-would-like-to-use-in-the-trade
+
+/api-reference/openapi.json post /api/v1/trading/execution/demo/market-open-orders/by-amount
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to place a market order to open a position by specifying the investment amount instead of specifying the number of units. The trade will be executed at the market price, and leverage, stop-loss, and take-profit settings can be applied.
+
+
+
+# Create a market order to open a position by specifying the amount of cash you would like to use in the trade.
+Source: https://api-portal.etoro.com/api-reference/deprecated/create-a-market-order-to-open-a-position-by-specifying-the-amount-of-cash-you-would-like-to-use-in-the-trade-1
+
+/api-reference/openapi.json post /api/v1/trading/execution/market-open-orders/by-amount
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to place a market order to open a position by specifying the investment amount instead of specifying the number of units. The trade will be executed at the market price, and leverage, stop-loss, and take-profit settings can be applied.
+
+
+
+# Get Order Information and Position Details for Demo Account
+Source: https://api-portal.etoro.com/api-reference/deprecated/get-order-information-and-position-details-for-demo-account
+
+/api-reference/openapi.json get /api/v1/trading/info/demo/orders/{orderId}
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+Retrieves comprehensive information about a specific order for opening a position, including the order status, execution details, and all positions that were opened from this order. This endpoint is essential for tracking order execution and identifying which positions were created as a result of a specific order request. The response includes detailed position information with PositionID values that can be used to query position-specific details.
+
+
+
+# Get Order Information and Position Details for Real Account
+Source: https://api-portal.etoro.com/api-reference/deprecated/get-order-information-and-position-details-for-real-account
+
+/api-reference/openapi.json get /api/v1/trading/info/real/orders/{orderId}
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+Retrieves comprehensive information about a specific order for opening a position, including the order status, execution details, and all positions that were opened from this order. This endpoint is essential for tracking order execution and identifying which positions were created as a result of a specific order request. The response includes detailed position information with PositionID values that can be used to query position-specific details.
+
+
+
+# Places a Market-if-touched order (similar to Limit order) to open a position when a threshold price is reached.
+Source: https://api-portal.etoro.com/api-reference/deprecated/places-a-market-if-touched-order-similar-to-limit-order-to-open-a-position-when-a-threshold-price-is-reached
+
+/api-reference/openapi.json post /api/v1/trading/execution/demo/limit-orders
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+A Market-if-touched order is an order to open a new long or short position when a specific price or better appears in the Market. The price threshold is used to trigger a Market Order. This endpoint allows traders to set up Market-if-touched orders with parameters like leverage, stop-loss, and take-profit settings.
+
+
+
+# Places a Market-if-touched order (similar to Limit order) to open a position when a threshold price is reached.
+Source: https://api-portal.etoro.com/api-reference/deprecated/places-a-market-if-touched-order-similar-to-limit-order-to-open-a-position-when-a-threshold-price-is-reached-1
+
+/api-reference/openapi.json post /api/v1/trading/execution/limit-orders
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+A Market-if-touched order is an order to open a new long or short position when a specific price or better appears in the Market. The price threshold is used to trigger a Market Order. This endpoint allows traders to set up Market-if-touched orders with parameters like leverage, stop-loss, and take-profit settings.
+
+
+
+# Places a Market Order to open a position by specifying the number of units you would like to trade.
+Source: https://api-portal.etoro.com/api-reference/deprecated/places-a-market-order-to-open-a-position-by-specifying-the-number-of-units-you-would-like-to-trade
+
+/api-reference/openapi.json post /api/v1/trading/execution/demo/market-open-orders/by-units
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to place a market order to open a position by specifying the number of units (rather than an amount in cash). The trade is executed at the current market price, and optional settings like leverage, stop-loss, and take-profit can be applied.
+
+
+
+# Places a Market Order to open a position by specifying the number of units you would like to trade.
+Source: https://api-portal.etoro.com/api-reference/deprecated/places-a-market-order-to-open-a-position-by-specifying-the-number-of-units-you-would-like-to-trade-1
+
+/api-reference/openapi.json post /api/v1/trading/execution/market-open-orders/by-units
+Deprecated: This endpoint is no longer present in the current eToro Public API Swagger. Prefer the current replacement endpoints where available.
+
+This endpoint allows traders to place a market order to open a position by specifying the number of units (rather than an amount in cash). The trade is executed at the current market price, and optional settings like leverage, stop-loss, and take-profit can be applied.
+
+
+
+# Create a new discussion post
+Source: https://api-portal.etoro.com/api-reference/feeds/create-a-new-discussion-post
+
+/api-reference/openapi.json post /api/v1/feeds/post
+Creates a new discussion post in the feed system. This endpoint allows users to create posts that can be associated with instruments, users, or general discussions.
+
+
+
+# Get instrument feed posts
+Source: https://api-portal.etoro.com/api-reference/feeds/get-instrument-feed-posts
+
+/api-reference/openapi.json get /api/v1/feeds/instrument/{marketId}
+Retrieves feed posts associated with a specific financial instrument. The feed includes discussions, analyses, and other content related to the instrument.
+
+
+
+# Get user feed posts
+Source: https://api-portal.etoro.com/api-reference/feeds/get-user-feed-posts
+
+/api-reference/openapi.json get /api/v1/feeds/user/{userId}
+Retrieves feed posts associated with a specific user. The feed includes the user's discussions, analyses, and other content they have posted.
+
+
+
+# Get authenticated user identity
+Source: https://api-portal.etoro.com/api-reference/identity/get-authenticated-user-identity
+
+/api-reference/openapi.json get /api/v1/me
+Returns the identity of the currently authenticated user including their Global Customer ID (GCID), Real account Customer ID, and Demo account Customer ID.
+
+
+
+# Fetch available instrument types (asset classes) such as stocks, ETFs, commodities, etc.
+Source: https://api-portal.etoro.com/api-reference/market-data/fetch-available-instrument-types-asset-classes-such-as-stocks-etfs-commodities-etc
+
+/api-reference/openapi.json get /api/v1/market-data/instrument-types
+
+
+
+# Get historical candles data for an instrument
+Source: https://api-portal.etoro.com/api-reference/market-data/get-historical-candles-data-for-an-instrument
+
+/api-reference/openapi.json get /api/v1/market-data/instruments/{instrumentId}/history/candles/{direction}/{interval}/{candlesCount}
+Retrieves historical price data in OHLCV (Open, High, Low, Close, Volume) format for a specified instrument. The data is organized into time-based candles of various intervals, from one minute to one week.
+
+
+
+# Get historical closing prices for all instruments
+Source: https://api-portal.etoro.com/api-reference/market-data/get-historical-closing-prices-for-all-instruments
+
+/api-reference/openapi.json get /api/v1/market-data/instruments/history/closing-price
+
+
+
+# Gets data on available stocks industries
+Source: https://api-portal.etoro.com/api-reference/market-data/gets-data-on-available-stocks-industries
+
+/api-reference/openapi.json get /api/v1/market-data/stocks-industries
+
+
+
+# Retrieve current market rates and pricing information for specified instruments
+Source: https://api-portal.etoro.com/api-reference/market-data/retrieve-current-market-rates-and-pricing-information-for-specified-instruments
+
+/api-reference/openapi.json get /api/v1/market-data/instruments/rates
+Provides real-time market data including bid/ask prices, conversion rates, and execution prices for specified financial instruments. Essential for price discovery and trade execution decisions.
+
+
+
+# Retrieves a list of exchanges supported by the platform along with basic descriptive data.
+Source: https://api-portal.etoro.com/api-reference/market-data/retrieves-a-list-of-exchanges-supported-by-the-platform-along-with-basic-descriptive-data
+
+/api-reference/openapi.json get /api/v1/market-data/exchanges
+
+
+
+# Retrieves metadata for specified instruments, including display names, exchange IDs, and classification.
+Source: https://api-portal.etoro.com/api-reference/market-data/retrieves-metadata-for-specified-instruments-including-display-names-exchange-ids-and-classification
+
+/api-reference/openapi.json get /api/v1/market-data/instruments
+
+
+
+# Search for Instruments
+Source: https://api-portal.etoro.com/api-reference/market-data/search-for-instruments
+
+/api-reference/openapi.json get /api/v1/market-data/search
+Retrieve a list of instruments based on various search criteria. Each field in the response can be utilized as a filter or projection.
+
+
+
+# Get in-app notifications
+Source: https://api-portal.etoro.com/api-reference/notifications/get-in-app-notifications
+
+/api-reference/openapi.json get /api/v1/notifications/messages
+Retrieves all in-app notifications for the authenticated user. Rate limit: 1 request per second.
+
+
+
+# Mark all notifications as read
+Source: https://api-portal.etoro.com/api-reference/notifications/mark-all-notifications-as-read
+
+/api-reference/openapi.json patch /api/v1/notifications/messages
+Marks all notifications as read for the authenticated user. Rate limit: 20 requests per minute.
+
+
+
+# Get copiers public info
+Source: https://api-portal.etoro.com/api-reference/pi-data/get-copiers-public-info
+
+/api-reference/openapi.json get /api/v1/pi-data/copiers
+
+
+
+# Cancels a pending market order for close for the specified order ID.
+Source: https://api-portal.etoro.com/api-reference/trading-demo/cancels-a-pending-market-order-for-close-for-the-specified-order-id
+
+/api-reference/openapi.json delete /api/v1/trading/execution/demo/market-close-orders/{orderId}
+This endpoint allows traders to cancel a previously placed market order for close before execution. If the order has already been processed, cancellation will not be possible.
+
+
+
+# Cancels an order before it is executed
+Source: https://api-portal.etoro.com/api-reference/trading-demo/cancels-an-order-before-it-is-executed
+
+/api-reference/openapi.json delete /api/v2/trading/execution/demo/orders/{orderId}
+This endpoint allows traders to cancel an order before execution. If the order has already been processed, cancellation will not be possible. This operation is idempotent when the order is already closed or cancelled.
+
+
+
+# Create an order
+Source: https://api-portal.etoro.com/api-reference/trading-demo/create-an-order
+
+/api-reference/openapi.json post /api/v2/trading/execution/demo/orders
+This endpoint allows traders to place an order. Leverage, stop-loss, and take-profit settings can be applied. Order size must use exactly one of amount, units, or contracts. A unique X-Request-Id header (GUID) is required for idempotency. Currently only orders to open a position are supported.
+
+
+
+# Creates a market order to close a position or partially close it by specifying the number of units to deduct.
+Source: https://api-portal.etoro.com/api-reference/trading-demo/creates-a-market-order-to-close-a-position-or-partially-close-it-by-specifying-the-number-of-units-to-deduct
+
+/api-reference/openapi.json post /api/v1/trading/execution/demo/market-close-orders/positions/{positionId}
+This endpoint allows traders to close an entire position or a portion of it at the current market rate. If `UnitsToDeduct` is provided, only the specified portion will be closed. If `UnitsToDeduct` is omitted or set to null, the full position will be closed.
+
+
+
+# Get Demo Account PnL and Portfolio Details
+Source: https://api-portal.etoro.com/api-reference/trading-demo/get-demo-account-pnl-and-portfolio-details
+
+/api-reference/openapi.json get /api/v1/trading/info/demo/pnl
+Retrieves the demo account's current portfolio, including credit, open positions, orders, mirrors, and PnL details.
+
+
+
+# Get Order Information and Position Details for Demo Account
+Source: https://api-portal.etoro.com/api-reference/trading-demo/get-order-information-and-position-details-for-demo-account
+
+/api-reference/openapi.json get /api/v2/trading/info/demo/orders:lookup
+Retrieves comprehensive information about a specific order, including the order status, execution details, and all positions that were opened or closed from this order. This endpoint is essential for tracking order execution and identifying which positions were created as a result of a specific order request. The response includes detailed position information with PositionID values that can be used to query position-specific details. Provide exactly one of orderId or referenceId.
+
+
+
+# List trading history
+Source: https://api-portal.etoro.com/api-reference/trading-demo/list-trading-history
+
+/api-reference/openapi.json get /api/v1/trading/info/trade/demo/history
+
+
+
+# Retrieve comprehensive portfolio information including positions, orders, and account status
+Source: https://api-portal.etoro.com/api-reference/trading-demo/retrieve-comprehensive-portfolio-information-including-positions-orders-and-account-status
+
+/api-reference/openapi.json get /api/v1/trading/info/demo/portfolio
+Returns detailed portfolio information including active positions, pending orders, mirror trading details, and account balances. This endpoint provides a complete overview of the user's trading activity and current market exposure.
+
+
+
+# Cancels a pending market order for close for the specified order ID.
+Source: https://api-portal.etoro.com/api-reference/trading-real/cancels-a-pending-market-order-for-close-for-the-specified-order-id
+
+/api-reference/openapi.json delete /api/v1/trading/execution/market-close-orders/{orderId}
+This endpoint allows traders to cancel a previously placed market order for close before execution. If the order has already been processed, cancellation will not be possible.
+
+
+
+# Cancels an order before it is executed
+Source: https://api-portal.etoro.com/api-reference/trading-real/cancels-an-order-before-it-is-executed
+
+/api-reference/openapi.json delete /api/v2/trading/execution/orders/{orderId}
+This endpoint allows traders to cancel an order before execution. If the order has already been processed, cancellation will not be possible. This operation is idempotent when the order is already closed or cancelled.
+
+
+
+# Create an order
+Source: https://api-portal.etoro.com/api-reference/trading-real/create-an-order
+
+/api-reference/openapi.json post /api/v2/trading/execution/orders
+This endpoint allows traders to place an order. Leverage, stop-loss, and take-profit settings can be applied. Order size must use exactly one of amount, units, or contracts. A unique X-Request-Id header (GUID) is required for idempotency. Currently only orders to open a position are supported.
+
+
+
+# Creates a market order to close a position or partially close it by specifying the number of units to deduct.
+Source: https://api-portal.etoro.com/api-reference/trading-real/creates-a-market-order-to-close-a-position-or-partially-close-it-by-specifying-the-number-of-units-to-deduct
+
+/api-reference/openapi.json post /api/v1/trading/execution/market-close-orders/positions/{positionId}
+This endpoint allows traders to close an entire position or a portion of it at the current market rate. If `UnitsToDeduct` is provided, only the specified portion will be closed. If `UnitsToDeduct` is omitted or set to null, the full position will be closed.
+
+
+
+# Get Order Information and Position Details for Real Account
+Source: https://api-portal.etoro.com/api-reference/trading-real/get-order-information-and-position-details-for-real-account
+
+/api-reference/openapi.json get /api/v2/trading/info/orders:lookup
+Retrieves comprehensive information about a specific order, including the order status, execution details, and all positions that were opened or closed from this order. This endpoint is essential for tracking order execution and identifying which positions were created as a result of a specific order request. The response includes detailed position information with PositionID values that can be used to query position-specific details. Provide exactly one of orderId or referenceId.
+
+
+
+# Get Real Account PnL and Portfolio Details
+Source: https://api-portal.etoro.com/api-reference/trading-real/get-real-account-pnl-and-portfolio-details
+
+/api-reference/openapi.json get /api/v1/trading/info/real/pnl
+Retrieves the real account's current portfolio, including credit, open positions, orders, mirrors, and PnL details.
+
+
+
+# List trading history
+Source: https://api-portal.etoro.com/api-reference/trading-real/list-trading-history
+
+/api-reference/openapi.json get /api/v1/trading/info/trade/history
+
+
+
+# Retrieve comprehensive portfolio information including positions, orders, and account status
+Source: https://api-portal.etoro.com/api-reference/trading-real/retrieve-comprehensive-portfolio-information-including-positions-orders-and-account-status
+
+/api-reference/openapi.json get /api/v1/trading/info/portfolio
+Returns detailed portfolio information including active positions, pending orders, mirror trading details, and account balances. This endpoint provides a complete overview of the user's trading activity and current market exposure.
+
+
+
+# Comprehensive search and analytics engine for user discovery and analysis
+Source: https://api-portal.etoro.com/api-reference/users-info/comprehensive-search-and-analytics-engine-for-user-discovery-and-analysis
+
+/api-reference/openapi.json get /api/v1/user-info/people/search
+Powerful search platform that enables advanced user discovery with comprehensive filtering capabilities. Supports complex queries across multiple dimensions including performance metrics, risk profiles, investment patterns, and account characteristics. Ideal for identifying users based on specific trading behaviors and performance criteria.
+
+
+
+# Get the live portfolio of a user
+Source: https://api-portal.etoro.com/api-reference/users-info/get-the-live-portfolio-of-a-user
+
+/api-reference/openapi.json get /api/v1/user-info/people/{username}/portfolio/live
+
+
+
+# Get trade info for a specific user
+Source: https://api-portal.etoro.com/api-reference/users-info/get-trade-info-for-a-specific-user
+
+/api-reference/openapi.json get /api/v1/user-info/people/{username}/tradeinfo
+
+
+
+# Retrieve comprehensive user profile data and aggregated account information
+Source: https://api-portal.etoro.com/api-reference/users-info/retrieve-comprehensive-user-profile-data-and-aggregated-account-information
+
+/api-reference/openapi.json get /api/v1/user-info/people
+Returns detailed user profile information including account status, verification levels, biographical data, and associated metadata. This endpoint aggregates essential user information from multiple sources to provide a complete user profile overview.
+
+
+
+# Retrieve detailed historical performance metrics and analytics for a specified user
+Source: https://api-portal.etoro.com/api-reference/users-info/retrieve-detailed-historical-performance-metrics-and-analytics-for-a-specified-user
+
+/api-reference/openapi.json get /api/v1/user-info/people/{username}/gain
+Returns comprehensive historical monthly and yearly performance data including gain percentages, risk-adjusted returns, and detailed trading statistics. This endpoint provides both aggregated and time-series performance metrics.
+
+
+
+# Retrieve granular performance data for specific time periods
+Source: https://api-portal.etoro.com/api-reference/users-info/retrieve-granular-performance-data-for-specific-time-periods
+
+/api-reference/openapi.json get /api/v1/user-info/people/{username}/daily-gain
+Provides detailed performance analytics including daily gains, cumulative returns, and period-specific metrics within a specified date range. Supports various time-based analyses and performance reporting requirements.
+
+
+
+# Add items to watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/add-items-to-watchlist
+
+/api-reference/openapi.json post /api/v1/watchlists/{watchlistId}/items
+Adds new items to an existing watchlist.
+
+
+
+# Change watchlist rank
+Source: https://api-portal.etoro.com/api-reference/watchlists/change-watchlist-rank
+
+/api-reference/openapi.json put /api/v1/watchlists/rank/{watchlistId}
+Updates the display rank of a watchlist.
+
+
+
+# Create a new watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/create-a-new-watchlist
+
+/api-reference/openapi.json post /api/v1/watchlists
+Creates a new watchlist for the authenticated user with the specified name and type.
+
+
+
+# Create default watchlist with selected items
+Source: https://api-portal.etoro.com/api-reference/watchlists/create-default-watchlist-with-selected-items
+
+/api-reference/openapi.json post /api/v1/watchlists/default-watchlist/selected-items
+Creates a default watchlist populated with the specified items.
+
+
+
+# Create watchlist and set as default
+Source: https://api-portal.etoro.com/api-reference/watchlists/create-watchlist-and-set-as-default
+
+/api-reference/openapi.json post /api/v1/watchlists/newasdefault-watchlist
+Creates a new watchlist and immediately sets it as the user's default watchlist.
+
+
+
+# Delete watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/delete-watchlist
+
+/api-reference/openapi.json delete /api/v1/watchlists/{watchlistId}
+Removes a watchlist and all its items.
+
+
+
+# Get curated lists
+Source: https://api-portal.etoro.com/api-reference/watchlists/get-curated-lists
+
+/api-reference/openapi.json get /api/v1/curated-lists
+Retrieves curated investment lists available to the authenticated user.
+
+
+
+# Get default watchlist items
+Source: https://api-portal.etoro.com/api-reference/watchlists/get-default-watchlist-items
+
+/api-reference/openapi.json get /api/v1/watchlists/default-watchlists/items
+Retrieves items from user's default watchlists with optional pagination.
+
+
+
+# Get market recommendations
+Source: https://api-portal.etoro.com/api-reference/watchlists/get-market-recommendations
+
+/api-reference/openapi.json get /api/v1/market-recommendations/{itemsCount}
+Retrieves personalized market recommendations for the authenticated user.
+
+
+
+# Get single public watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/get-single-public-watchlist
+
+/api-reference/openapi.json get /api/v1/watchlists/public/{userId}/{watchlistId}
+Retrieves a specific public watchlist from a user.
+
+
+
+# Get single watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/get-single-watchlist
+
+/api-reference/openapi.json get /api/v1/watchlists/{watchlistId}
+Retrieves a specific watchlist with its items using pagination.
+
+
+
+# Get user watchlists
+Source: https://api-portal.etoro.com/api-reference/watchlists/get-user-watchlists
+
+/api-reference/openapi.json get /api/v1/watchlists
+Retrieves all watchlists for the authenticated user with optional pagination and built-in watchlist management.
+
+
+
+# Get user's public watchlists
+Source: https://api-portal.etoro.com/api-reference/watchlists/get-users-public-watchlists
+
+/api-reference/openapi.json get /api/v1/watchlists/public/{userId}
+Retrieves all public watchlists for a specific user.
+
+
+
+# Remove items from watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/remove-items-from-watchlist
+
+/api-reference/openapi.json delete /api/v1/watchlists/{watchlistId}/items
+Removes specified items from a watchlist.
+
+
+
+# Rename watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/rename-watchlist
+
+/api-reference/openapi.json put /api/v1/watchlists/{watchlistId}
+Updates the name of an existing watchlist.
+
+
+
+# Set a specific watchlist as user's default
+Source: https://api-portal.etoro.com/api-reference/watchlists/set-a-specific-watchlist-as-users-default
+
+/api-reference/openapi.json put /api/v1/watchlists/setUserSelectedUserDefault/{watchlistId}
+Sets the specified watchlist as the user's default watchlist.
+
+
+
+# Update items in watchlist
+Source: https://api-portal.etoro.com/api-reference/watchlists/update-items-in-watchlist
+
+/api-reference/openapi.json put /api/v1/watchlists/{watchlistId}/items
+Updates existing items in a watchlist (rank, etc.).
+
+
+
+# Authentication
+Source: https://api-portal.etoro.com/api-reference/websocket/authentication
+
+Authentication of the eToro WebSocket API
+
+To use certain WebSocket channels, you must authenticate with your User and API keys.
+
+### Request
+
+```json theme={null}
+{
+    "id": "ed72693c-1545-4fa1-8a10-aca7cf5419a6",
+    "data": {
+        "userKey": "<your user key>",
+        "apiKey": "<your API key>"
+    }
+}
+```
+
+### Successful Response
+
+```json theme={null}
+{
+    "id": "ed72693c-1545-4fa1-8a10-aca7cf5419a6",
+    "success": true,
+    "operation": "Authenticate"
+}
+```
+
+### Unsuccessful Response
+
+```json theme={null}
+{
+    "id": "ed72693c-1545-4fa1-8a10-aca7cf5419a6",
+    "success": false,
+    "operation": "Authenticate",
+    "errorMessage": "<Error Message>",
+    "errorCode": "<Error Code>"
+}
+```
+
+### Error Codes
+
+<ResponseField name="SessionAlreadyAuthenticated" type="Error Code">
+  Session is already authenticated
+</ResponseField>
+
+<ResponseField name="DataRequired" type="Error Code">
+  Data is required
+</ResponseField>
+
+<ResponseField name="ApiKeyRequired" type="Error Code">
+  ApiKey is required
+</ResponseField>
+
+<ResponseField name="UserKeyRequired" type="Error Code">
+  UserKey is required
+</ResponseField>
+
+<ResponseField name="TooManyRequests" type="Error Code">
+  Too many requests
+</ResponseField>
+
+<ResponseField name="Forbidden" type="Error Code">
+  Access to this resource is forbidden. Please contact customer support for assistance
+</ResponseField>
+
+<ResponseField name="UnhandledException" type="Error Code">
+  Global Error
+</ResponseField>
+
+<ResponseField name="InvalidKey" type="Error Code">
+  Key is invalid
+</ResponseField>
+
+<ResponseField name="Unauthorized" type="Error Code">
+  Unauthorized
+</ResponseField>
+
+
+# Example code
+Source: https://api-portal.etoro.com/api-reference/websocket/example-code
+
+Example code for the eToro WebSocket API
+
+Here is an example of how to connect to the WebSocket API using JavaScript:
+
+```javascript theme={null}
+let ws;
+ws = new WebSocket("wss://ws.etoro.com/ws");
+
+ws.onmessage = (event) => {
+    // Implement your own logic here to handle incoming messages.
+    logMessage("Received: " + event.data);
+};
+
+// Authenticate
+const authRequest = {
+    id: "<random guid>",
+    operation: "Authenticate",
+    data: {
+        userKey: "<your user key>",
+        apiKey: "<your API key>"
+    }
+};
+
+ws.send(JSON.stringify(authRequest));
+
+// Subscribe
+const subscribeRequest = {
+    id: "<random guid>",
+    operation: "Subscribe",
+    data: {
+        topics: ["instrument:100000"], // Sending topic as an array
+        snapshot: false
+    }
+};
+
+ws.send(JSON.stringify(subscribeRequest));
+
+// Unsubscribe
+const unsubscribeRequest = {
+    id: "<random guid>", 
+    operation: "Unsubscribe",
+    data: {
+        topics: [topic] // Sending topic as an array
+    }
+};
+
+ws.send(JSON.stringify(unsubscribeRequest));
+
+// Close websocket
+if (ws) {
+    ws.close();
+}
+```
+
+
+# Overview
+Source: https://api-portal.etoro.com/api-reference/websocket/overview
+
+Overview of the eToro WebSocket API
+
+### What is the WebSocket API
+
+The eToro WebSocket API provides real-time streaming access to market data and trading events through a persistent connection. This API enables developers to build responsive applications that react instantly to market changes, order updates, and portfolio events without the overhead of constant HTTP polling.
+
+The API uses JSON message format over WebSocket protocol, supporting both public market data streams and private authenticated feeds for personalized trading information.
+
+### Key Features
+
+* **Real-time Market Data:** Live price feeds for instruments with bid/ask prices
+
+* **Trading Notifications:** Instant updates for order executions, position changes, and portfolio events
+
+* **Flexible Subscriptions:** Subscribe to specific instruments or private data feeds based on your needs
+
+* **Snapshot Support:** Optional initial snapshots when subscribing to topics for current state
+
+* **Authentication Integration:** Secure access to private data using your eToro API credentials
+
+
+# Topics
+Source: https://api-portal.etoro.com/api-reference/websocket/topics
+
+Topics for the eToro WebSocket API
+
+## Instrument Topics
+
+Subscribe to real-time market price updates for various instruments.
+
+### Request
+
+```json theme={null}
+{
+    "id": "ed72693c-1545-4fa1-8a10-aca7cf5419a6",
+    "operation": "Subscribe",
+    "data": {
+        "topics": ["instrument:<instrumentId>","instrument:<instrumentId>",...],
+        "snapshot": <true / false>
+    }
+}
+```
+
+### Response
+
+```json theme={null}
+{
+    "messages": [
+        {
+            "topic": "instrument:100000",
+            "content": "{\"Ask\":\"84917.73\",\"Bid\":\"83232.21\",\"LastExecution\":\"84072.94\",\"Date\":\"2025-04-01T08:36:02.8305456Z\",\"NewUnitMargin\":\"83232.21\",\"UnitMarginAsk\":\"84917.73\",\"UnitMarginBid\":\"83232.21\",\"PriceRateID\":\"106439224591\",\"BidDiscounted\":\"84072.94\",\"AskDiscounted\":\"84076.96\",\"UnitMarginBidDiscounted\":\"84072.94\",\"UnitMarginAskDiscounted\":\"84076.96\"}",
+            "id": "f1992278-2c4a-4b8f-92d6-8b99f5e1cb00",
+            "type": "Trading.Instrument.Rate"
+        }
+    ]
+}
+```
+
+### Prettified Content Field
+
+```json theme={null}
+{
+    "Ask": "84917.73",
+    "Bid": "83232.21",
+    "LastExecution": "84072.94",
+    "Date": "2025-04-01T08:36:02.8305456Z",
+    "NewUnitMargin": "83232.21",
+    "UnitMarginAsk": "84917.73",
+    "UnitMarginBid": "83232.21",
+    "PriceRateID": "106439224591",
+    "BidDiscounted": "84072.94",
+    "AskDiscounted": "84076.96",
+    "UnitMarginBidDiscounted": "84072.94",
+    "UnitMarginAskDiscounted": "84076.96"
+}
+```
+
+### Rate Object Schema
+
+<ResponseField name="Ask" type="number <float>">
+  Current asking price (offer) for the instrument. This is the price at which you can buy the asset.
+</ResponseField>
+
+<ResponseField name="Bid" type="number <float>">
+  Current bid price for the instrument. This is the price at which you can sell the asset.
+</ResponseField>
+
+<ResponseField name="LastExecution" type="number <float>">
+  Price of the most recent trade execution for this instrument.
+</ResponseField>
+
+<ResponseField name="Date" type="string <date-time>">
+  The date-time of the price in the system.
+</ResponseField>
+
+<ResponseField name="NewUnitMargin" type="number <float>">
+  USD equivalent of the instrument price.
+</ResponseField>
+
+<ResponseField name="UnitMarginAsk" type="number <float>">
+  USD equivalent of the instrument ask price.
+</ResponseField>
+
+<ResponseField name="UnitMarginBid" type="number <float>">
+  USD equivalent of the instrument bid price.
+</ResponseField>
+
+<ResponseField name="PriceRateID" type="integer">
+  Unique identifier of the rate.
+</ResponseField>
+
+<ResponseField name="BidDiscounted" type="number <float>">
+  Obsolete.
+</ResponseField>
+
+<ResponseField name="AskDiscounted" type="number <float>">
+  Obsolete.
+</ResponseField>
+
+<ResponseField name="UnitMarginBidDiscounted" type="number <float>">
+  Obsolete.
+</ResponseField>
+
+<ResponseField name="UnitMarginAskDiscounted" type="number <float>">
+  Obsolete.
+</ResponseField>
+
+## Transaction Updates
+
+Receive real-time updates on transactions and orders from your portfolio.
+
+### Request
+
+```json theme={null}
+{
+    "id": "ed72693c-1545-4fa1-8a10-aca7cf5419a6",
+    "operation": "Subscribe",
+    "data": {
+        "topics": ["private"],
+        "snapshot": <true / false>
+    }
+}
+```
+
+### Response
+
+```json theme={null}
+{
+    "messages": [
+        {
+            "topic": "private",
+            "content": "{\"OrderID\":981286176,\"OrderType\":20,\"CID\":32612044,\"StatusID\":11,\"InstrumentID\":1111,\"UnitsToDeduct\":0.0,\"RequestGuid\":\"fca38698-1fcf-407d-b930-3222e57274fa\",\"RequestOccurred\":\"2025-04-01T08:55:53.6910145Z\",\"RequestToken\":\"fca38698-1fcf-407d-b930-3222e57274fa\",\"ErrorCode\":0,\"RequestedUnits\":13.859902,\"ExecutedUnits\":0.0,\"EndRate\":0.0,\"NetProfit\":0.0,\"CloseReason\":0,\"PendingClosePositionIDs\":[2980225895],\"OpenDateTime\":\"2025-04-01T08:55:53.6910145Z\",\"IsInMirror\":false,\"StatusId\":11,\"TotalExternalFees\":0.0,\"TotalExternalTaxes\":0.0,\"LotsToDeduct\":0.0,\"RequestedLots\":13.859902,\"ExecutedLots\":0.0}",
+            "id": "5263070a-c52f-436b-8ca8-10b3bd6d2970",
+            "type": "Trading.OrderForCloseMultiple.Update"
+        }
+    ]
+}
+```
+
+### Prettified Content Field
+
+```json theme={null}
+{
+    "OrderID": 981286176,
+    "OrderType": 20,
+    "CID": 32613364,
+    "StatusID": 11,
+    "InstrumentID": 1111,
+    "UnitsToDeduct": 0,
+    "RequestGuid": "fca38698-1fcf-407d-b930-3222e57274fa",
+    "RequestOccurred": "2025-04-01T08:55:53.6910145Z",
+    "RequestToken": "fca38698-1fcf-407d-b930-3222e57274fa",
+    "ErrorCode": 0,
+    "RequestedUnits": 13.859902,
+    "ExecutedUnits": 0,
+    "EndRate": 0,
+    "NetProfit": 0,
+    "CloseReason": 0,
+    "PendingClosePositionIDs": [
+        2980225895
+    ],
+    "OpenDateTime": "2025-04-01T08:55:53.6910145Z",
+    "IsInMirror": false,
+    "StatusId": 11,
+    "TotalExternalFees": 0,
+    "TotalExternalTaxes": 0,
+    "LotsToDeduct": 0,
+    "RequestedLots": 13.859902,
+    "ExecutedLots": 0
+}
+```
+
+
+# Authentication
+Source: https://api-portal.etoro.com/getting-started/authentication
+
+How to authenticate to the eToro API
+
+Access to the API requires two specific keys to ensure secure interaction between the application and the user account.
+
+* **Public API Key**: Identifies the application.
+* **User Key**: Identifies your user account.
+
+## How to get the keys
+
+To access your own account data, you must generate a user-specific key through the eToro platform. Please follow these steps:
+
+### 1. Navigate to Settings > Trading
+
+Log in to your eToro account. In the sidebar menu, click on **Settings**. From the settings menu, select the **Trading** option.
+
+<img alt="Settings > Trading" />
+
+<img alt="Trading > API Key Management" />
+
+### 2. Create a New Key
+
+Scroll to the "API Key Management" section and click the **Create New Key** button.
+
+<img alt="API Key Management > Create New Key" />
+
+### 3. Configure Key Permissions
+
+A "Key Generation" modal will appear. Complete the following fields:
+
+* **Key Name:** Enter any name you wish to identify this key.
+
+* **Environment:** Select either "Demo" or "Real". Each key can only be used for one environment. If you need to use both, please create two keys.
+
+* **Permissions:** Select "Read" if you only need to access your portfolio data. Select "Write" if you need to execute trades.
+
+* **Security:** You may optionally configure an "IPS Whitelist" or set an "Expiration Date".
+
+Click **Generate Key** to proceed.
+
+<img alt="API Key Management > Generate Key" />
+
+### 4. Verify Identity
+
+For security, you will be prompted to enter a verification code sent to your mobile device.
+
+> **Tip:** If you do not receive the SMS code after approximately 10 seconds, use the "Try via Phone Call" option.
+
+<img alt="API Key Management > Verify Identity" />
+
+### 5. Copy Your Credentials
+
+Once verified, your new key (the ETORO\_USER\_KEY) will appear in the "Generated Keys" list at the bottom of the screen. Click the **Copy** icon on the right side of the key field to copy the string to your clipboard.
+
+<img alt="API Key Management > Copy Key" />
+
+## Header Format
+
+All requests must include the following headers:
+
+* **x-request-id**: A unique UUID for the request.
+* **x-api-key**: Your Public API Key.
+* **x-user-key**: Your User Key.
+
+## Example Request
+
+```bash theme={null}
+curl -X GET "https://public-api.etoro.com/api/v1/watchlists" \
+  -H "x-request-id: <UUID>" \
+  -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+  -H "x-user-key: <YOUR_USER_KEY>"
+```
+
+
+# Rate Limits
+Source: https://api-portal.etoro.com/getting-started/rate-limits
+
+Understand the rate limits applied to the eToro Public API to ensure smooth and reliable integration.
+
+To ensure platform stability and fair usage across all applications, the eToro Public API enforces rate limits on its endpoints. Limits are tracked per user key and are measured over a 1-minute rolling window.
+
+If you exceed these limits, the API will return a `429 Too Many Requests` status code. We recommend implementing standard retry logic with exponential backoff to handle these gracefully.
+
+## Standard Rate Limits
+
+Rate limits generally fall into two categories depending on the performance impact of the request: standard data retrieval (Read) and transactional/heavy operations (Write & Execution).
+
+### 60 Requests per Minute
+
+Most standard `GET` requests for retrieving data allow up to **60 requests per minute**. This includes:
+
+* **Market Data**: Retrieving instrument rates, historical candles, search, and exchanges.
+* **Portfolio & Account Info**: Fetching Real and Demo portfolio details, PnL, and general user info.
+* **Social & Feeds (Read)**: Reading user feeds, instrument feeds, curated lists, and market recommendations.
+* **Watchlists (Read)**: Retrieving public, private, and default watchlists.
+
+### 20 Requests per Minute
+
+Endpoints that execute trades, modify state, or run heavier queries are limited to **20 requests per minute**. This includes:
+
+* **Trading Execution**: Opening, closing, or canceling orders in both Real and Demo environments (`POST` and `DELETE` requests).
+* **Watchlist Management**: Creating, updating, or deleting watchlists and their items (`POST`, `PUT`, `DELETE` requests).
+* **Social & Feeds (Write)**: Creating new feed posts or posting reactions/comments (`POST` requests).
+* **User Trade Info**: Fetching detailed historical trade info for a specific user profile.
+
+<Note>
+  **Best Practice**: Whenever possible, cache non-volatile data locally (such as Instrument IDs or basic Exchange data) to minimize unnecessary API calls and preserve your rate limit quota for real-time operations like trade execution.
+</Note>
+
+
+# Calculate Available Cash
+Source: https://api-portal.etoro.com/guides/calculate-available-cash
+
+Learn how to calculate your available cash balance in demo or real accounts.
+
+Available cash represents the funds you have available to open new positions. It is calculated by taking your total credit and subtracting the sum of all pending order amounts.
+
+<Note>
+  Available cash only refers to your USD balance.
+</Note>
+
+To retrieve the data needed for this calculation, use the P\&L endpoint for either demo or real accounts.
+
+## The Calculation Process
+
+Calculating available cash involves fetching your account data and performing a simple subtraction of all pending order amounts from your total credit.
+
+### 1. Endpoints
+
+Use the **P\&L** endpoint to retrieve your account information.
+
+**Demo Account:** `GET https://public-api.etoro.com/api/v1/trading/info/demo/pnl`
+
+**Real Account:** `GET https://public-api.etoro.com/api/v1/trading/info/real/pnl`
+
+### 2. Header Requirements
+
+Remember to include your authentication headers with every request.
+
+* `x-api-key`
+* `x-user-key`
+* `x-request-id`
+
+### 3. Calculation Formula
+
+```text theme={null}
+Available Cash = credit - (Σ(ordersForOpen[i].amount where mirrorID = 0) + Σ(orders[i].amount))
+```
+
+Where:
+
+* `credit` is the total credit balance in your account
+* `ordersForOpen` is an array of pending market orders (filtered to only include manual positions where `mirrorID = 0`)
+* `orders` is an array of pending Market-if-touched orders (similar to Limit orders)
+* `mirrorID = 0` indicates a manual position; `mirrorID ≠ 0` indicates a mirrored (copy) position
+* `amount` is the allocated amount for each order
+
+## Examples
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X GET "https://public-api.etoro.com/api/v1/trading/info/demo/pnl" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const url = 'https://public-api.etoro.com/api/v1/trading/info/demo/pnl';
+
+  fetch(url, options)
+      .then(res => res.json())
+      .then(data => {
+          const credits = data.credits;
+          // Only include manual positions (mirrorID = 0) from ordersForOpen
+          const ordersForOpenAmount = data.ordersForOpen
+              .filter(order => order.mirrorID === 0)
+              .reduce((sum, order) => sum + order.amount, 0);
+          const ordersAmount = data.orders.reduce((sum, order) => sum + order.amount, 0);
+          const availableCash = credits - (ordersForOpenAmount + ordersAmount);
+          
+          console.log("Available Cash:", availableCash);
+      })
+      .catch(err => console.error(err));
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  url = "https://public-api.etoro.com/api/v1/trading/info/demo/pnl"
+
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.get(url, headers=headers)
+
+  if response.status_code == 200:
+      data = response.json()
+      credits = data['credits']
+      # Only include manual positions (mirrorID = 0) from ordersForOpen
+      orders_for_open_amount = sum(order['amount'] for order in data['ordersForOpen'] if order['mirrorID'] == 0)
+      orders_amount = sum(order['amount'] for order in data['orders'])
+      available_cash = credits - (orders_for_open_amount + orders_amount)
+      
+      print(f"Available Cash: {available_cash}")
+  else:
+      print(f"Error: {response.status_code}")
+  ```
+</CodeGroup>
+
+### Example Calculation
+
+If your account has:
+
+* `credit`: 1000
+* `ordersForOpen`: Two manual pending orders with `amount` values of 200 each (where `mirrorID = 0`), and one mirrored order with `amount` of 100 (where `mirrorID ≠ 0`)
+* `orders`: One existing order with `amount` value of 150
+
+Then your available cash would be:
+
+```text theme={null}
+1000 - ((200 + 200) + 150) = 450
+```
+
+Note: The mirrored order with amount 100 is excluded from the calculation because `mirrorID ≠ 0`.
+
+### Best Practices
+
+1. **Check Before Trading:** Always verify your available cash before attempting to open new positions to avoid insufficient funds errors.
+2. **Account for Manual Orders Only:** Only manual positions (where `mirrorID = 0`) from `ordersForOpen` are included in the calculation. Mirrored (copy) positions are excluded. All items in the `orders` array are included regardless of `mirrorID`.
+3. **Use the Correct Environment:** Make sure to use the demo endpoint when testing and the real endpoint for live trading.
+
+
+# Calculate Equity
+Source: https://api-portal.etoro.com/guides/calculate-equity
+
+Learn how to calculate your equity in demo or real accounts.
+
+Equity represents the total value of your account, including your available cash, invested capital, and unrealized profit/loss. It is calculated by summing your available cash, total invested amount, and unrealized PnL.
+
+<Note>
+  Equity only refers to your USD balance.
+</Note>
+
+To retrieve the data needed for this calculation, use the P\&L endpoint for either demo or real accounts.
+
+## The Calculation Process
+
+Calculating equity involves fetching your account data and combining three key components: available cash, total invested, and unrealized PnL.
+
+### 1. Endpoints
+
+Use the **P\&L** endpoint to retrieve your account information.
+
+**Demo Account:** `GET https://public-api.etoro.com/api/v1/trading/info/demo/pnl`
+
+**Real Account:** `GET https://public-api.etoro.com/api/v1/trading/info/real/pnl`
+
+### 2. Header Requirements
+
+Remember to include your authentication headers with every request.
+
+* `x-api-key`
+* `x-user-key`
+* `x-request-id`
+
+### 3. Calculation Formula
+
+```text theme={null}
+Equity = Available Cash + Total Invested + Unrealized PnL
+```
+
+Where:
+
+* **Available Cash** = `credit - (Σ(ordersForOpen[i].amount where mirrorID = 0) + Σ(orders[i].amount))`
+* **Total Invested** = `Σ(positions[i].amount) + Σ(mirrors[i].positions[j].amount) + Σ(mirrors[i].availableAmount - mirrors[i].closedPositionsNetProfit) + Σ(ordersForOpen[i].amount where mirrorID = 0) + Σ(orders[i].amount) + Σ(ordersForOpen[i].totalExternalCosts where mirrorID = 0)`
+* **Unrealized PnL** = `Σ(positions[i].unrealizedPnL.pnL) + Σ(mirrors[i].positions[j].unrealizedPnL.pnL) + Σ(mirrors[i].closedPositionsNetProfit)`
+
+<Info>
+  For detailed information on calculating each component, see:
+
+  * [Calculate Available Cash](/guides/calculate-available-cash)
+  * [Calculate Total Invested](/guides/calculate-total-invested)
+  * [Calculate Profit/Loss](/guides/calculate-profit-loss)
+</Info>
+
+## Examples
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X GET "https://public-api.etoro.com/api/v1/trading/info/demo/pnl" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const url = 'https://public-api.etoro.com/api/v1/trading/info/demo/pnl';
+
+  fetch(url, options)
+      .then(res => res.json())
+      .then(data => {
+          // Calculate Available Cash
+          const credits = data.credits;
+          const ordersForOpenAmount = data.ordersForOpen
+              .filter(order => order.mirrorID === 0)
+              .reduce((sum, order) => sum + order.amount, 0);
+          const ordersAmount = data.orders.reduce((sum, order) => sum + order.amount, 0);
+          const availableCash = credits - (ordersForOpenAmount + ordersAmount);
+          
+          // Calculate Total Invested
+          const positionsAmount = data.positions.reduce((sum, pos) => sum + pos.amount, 0);
+          let mirrorsPositionsAmount = 0;
+          let mirrorsAdjustedAmount = 0;
+          data.mirrors.forEach(mirror => {
+              mirrorsPositionsAmount += mirror.positions.reduce((sum, pos) => sum + pos.amount, 0);
+              mirrorsAdjustedAmount += (mirror.availableAmount - mirror.closedPositionsNetProfit);
+          });
+          const externalCosts = data.ordersForOpen
+              .filter(order => order.mirrorID === 0)
+              .reduce((sum, order) => sum + order.totalExternalCosts, 0);
+          const totalInvested = positionsAmount + mirrorsPositionsAmount + mirrorsAdjustedAmount 
+                              + ordersForOpenAmount + ordersAmount + externalCosts;
+          
+          // Calculate Unrealized PnL
+          const positionsPnL = data.positions.reduce((sum, pos) => sum + pos.unrealizedPnL.pnL, 0);
+          let mirrorsPnL = 0;
+          let closedPositionsProfit = 0;
+          data.mirrors.forEach(mirror => {
+              mirrorsPnL += mirror.positions.reduce((sum, pos) => sum + pos.unrealizedPnL.pnL, 0);
+              closedPositionsProfit += mirror.closedPositionsNetProfit;
+          });
+          const unrealizedPnL = positionsPnL + mirrorsPnL + closedPositionsProfit;
+          
+          // Calculate Equity
+          const equity = availableCash + totalInvested + unrealizedPnL;
+          
+          console.log("Equity:", equity);
+      })
+      .catch(err => console.error(err));
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  url = "https://public-api.etoro.com/api/v1/trading/info/demo/pnl"
+
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.get(url, headers=headers)
+
+  if response.status_code == 200:
+      data = response.json()
+      
+      # Calculate Available Cash
+      credits = data['credits']
+      orders_for_open_amount = sum(order['amount'] for order in data['ordersForOpen'] if order['mirrorID'] == 0)
+      orders_amount = sum(order['amount'] for order in data['orders'])
+      available_cash = credits - (orders_for_open_amount + orders_amount)
+      
+      # Calculate Total Invested
+      positions_amount = sum(pos['amount'] for pos in data['positions'])
+      mirrors_positions_amount = sum(
+          pos['amount'] 
+          for mirror in data['mirrors'] 
+          for pos in mirror['positions']
+      )
+      mirrors_adjusted_amount = sum(
+          mirror['availableAmount'] - mirror['closedPositionsNetProfit']
+          for mirror in data['mirrors']
+      )
+      external_costs = sum(
+          order['totalExternalCosts'] 
+          for order in data['ordersForOpen'] 
+          if order['mirrorID'] == 0
+      )
+      total_invested = (positions_amount + mirrors_positions_amount + mirrors_adjusted_amount 
+                       + orders_for_open_amount + orders_amount + external_costs)
+      
+      # Calculate Unrealized PnL
+      positions_pnl = sum(pos['unrealizedPnL']['pnL'] for pos in data['positions'])
+      mirrors_pnl = sum(
+          pos['unrealizedPnL']['pnL']
+          for mirror in data['mirrors']
+          for pos in mirror['positions']
+      )
+      closed_positions_profit = sum(
+          mirror['closedPositionsNetProfit']
+          for mirror in data['mirrors']
+      )
+      unrealized_pnl = positions_pnl + mirrors_pnl + closed_positions_profit
+      
+      # Calculate Equity
+      equity = available_cash + total_invested + unrealized_pnl
+      
+      print(f"Equity: {equity}")
+  else:
+      print(f"Error: {response.status_code}")
+  ```
+</CodeGroup>
+
+### Example Calculation
+
+If your account has:
+
+* **Available Cash**: 450
+* **Total Invested**: 1560
+* **Unrealized PnL**: 175
+
+Then your equity would be:
+
+```text theme={null}
+450 + 1560 + 175 = 2185
+```
+
+### Best Practices
+
+1. **Monitor Total Account Value:** Equity gives you a complete picture of your account's total value, including both liquid and invested capital.
+2. **Track Performance:** Compare your equity over time to understand your overall trading performance.
+3. **Risk Management:** Use equity to calculate position sizes and manage risk appropriately.
+4. **Use the Correct Environment:** Make sure to use the demo endpoint when testing and the real endpoint for live trading.
+
+
+# Calculate Profit/Loss
+Source: https://api-portal.etoro.com/guides/calculate-profit-loss
+
+Learn how to calculate your profit/loss (unrealized PnL) in demo or real accounts.
+
+Profit/Loss represents your unrealized profit and loss across all open positions. It is calculated by summing the unrealized PnL from all your positions, mirror positions, and the net profit from closed positions in your mirror portfolios.
+
+<Note>
+  Profit/Loss appears as "Profit/Loss" in the app and represents your unrealized PnL.
+</Note>
+
+To retrieve the data needed for this calculation, use the P\&L endpoint for either demo or real accounts.
+
+## The Calculation Process
+
+Calculating profit/loss involves fetching your account data and summing all unrealized PnL values from positions and closed position profits.
+
+### 1. Endpoints
+
+Use the **P\&L** endpoint to retrieve your account information.
+
+**Demo Account:** `GET https://public-api.etoro.com/api/v1/trading/info/demo/pnl`
+
+**Real Account:** `GET https://public-api.etoro.com/api/v1/trading/info/real/pnl`
+
+### 2. Header Requirements
+
+Remember to include your authentication headers with every request.
+
+* `x-api-key`
+* `x-user-key`
+* `x-request-id`
+
+### 3. Calculation Formula
+
+```
+Profit/Loss = Σ(positions[i].unrealizedPnL.pnL)
+            + Σ(mirrors[i].positions[j].unrealizedPnL.pnL)
+            + Σ(mirrors[i].closedPositionsNetProfit)
+```
+
+Where:
+
+* `positions` is an array of your open positions
+* `positions[i].unrealizedPnL.pnL` is the unrealized profit/loss for each position
+* `mirrors` is an array of your copy trading portfolios
+* `mirrors[i].positions` is an array of positions within each mirror portfolio
+* `mirrors[i].positions[j].unrealizedPnL.pnL` is the unrealized profit/loss for each mirror position
+* `mirrors[i].closedPositionsNetProfit` is the net profit from closed positions in each mirror portfolio
+
+## Examples
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X GET "https://public-api.etoro.com/api/v1/trading/info/demo/pnl" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const url = 'https://public-api.etoro.com/api/v1/trading/info/demo/pnl';
+
+  fetch(url, options)
+      .then(res => res.json())
+      .then(data => {
+          // Sum unrealized PnL from all positions
+          const positionsPnL = data.positions.reduce((sum, pos) => sum + pos.unrealizedPnL.pnL, 0);
+          
+          // Sum unrealized PnL from mirror positions and closed positions net profit
+          let mirrorsPnL = 0;
+          let closedPositionsProfit = 0;
+          data.mirrors.forEach(mirror => {
+              mirrorsPnL += mirror.positions.reduce((sum, pos) => sum + pos.unrealizedPnL.pnL, 0);
+              closedPositionsProfit += mirror.closedPositionsNetProfit;
+          });
+          
+          const profitLoss = positionsPnL + mirrorsPnL + closedPositionsProfit;
+          
+          console.log("Profit/Loss:", profitLoss);
+      })
+      .catch(err => console.error(err));
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  url = "https://public-api.etoro.com/api/v1/trading/info/demo/pnl"
+
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.get(url, headers=headers)
+
+  if response.status_code == 200:
+      data = response.json()
+      
+      # Sum unrealized PnL from all positions
+      positions_pnl = sum(pos['unrealizedPnL']['pnL'] for pos in data['positions'])
+      
+      # Sum unrealized PnL from mirror positions
+      mirrors_pnl = sum(
+          pos['unrealizedPnL']['pnL']
+          for mirror in data['mirrors']
+          for pos in mirror['positions']
+      )
+      
+      # Sum closed positions net profit
+      closed_positions_profit = sum(
+          mirror['closedPositionsNetProfit']
+          for mirror in data['mirrors']
+      )
+      
+      profit_loss = positions_pnl + mirrors_pnl + closed_positions_profit
+      
+      print(f"Profit/Loss: {profit_loss}")
+  else:
+      print(f"Error: {response.status_code}")
+  ```
+</CodeGroup>
+
+### Example Calculation
+
+If your account has:
+
+* `positions`: Two positions with `unrealizedPnL.pnL` values of 50 and -20
+* `mirrors`: One mirror portfolio with:
+  * Two positions with `unrealizedPnL.pnL` values of 30 and 15
+  * `closedPositionsNetProfit`: 100
+
+Then your profit/loss would be:
+
+```
+(50 + (-20)) + (30 + 15) + 100 = 175
+```
+
+### Best Practices
+
+1. **Monitor Regularly:** Check your profit/loss frequently to track the performance of your open positions.
+2. **Understand Components:** Remember that profit/loss includes both unrealized PnL from open positions and realized profits from closed mirror positions.
+3. **Consider Market Volatility:** Unrealized PnL can fluctuate with market conditions, so monitor it alongside your total invested amount.
+4. **Use the Correct Environment:** Make sure to use the demo endpoint when testing and the real endpoint for live trading.
+
+
+# Calculate Total Invested
+Source: https://api-portal.etoro.com/guides/calculate-total-invested
+
+Learn how to calculate your total invested amount in demo or real accounts.
+
+Total invested represents the total amount of capital you have allocated across all positions and pending orders. It is calculated by summing all position amounts, mirror position amounts, mirror available amounts (adjusted for closed positions), and pending order amounts.
+
+<Note>
+  Total invested only refers to your USD balance.
+</Note>
+
+To retrieve the data needed for this calculation, use the P\&L endpoint for either demo or real accounts.
+
+## The Calculation Process
+
+Calculating total invested involves fetching your account data and summing all amounts allocated to positions and orders.
+
+### 1. Endpoints
+
+Use the **P\&L** endpoint to retrieve your account information.
+
+**Demo Account:** `GET https://public-api.etoro.com/api/v1/trading/info/demo/pnl`
+
+**Real Account:** `GET https://public-api.etoro.com/api/v1/trading/info/real/pnl`
+
+### 2. Header Requirements
+
+Remember to include your authentication headers with every request.
+
+* `x-api-key`
+* `x-user-key`
+* `x-request-id`
+
+### 3. Calculation Formula
+
+```
+Total Invested = Σ(positions[i].amount)
+               + Σ(mirrors[i].positions[j].amount)
+               + Σ(mirrors[i].availableAmount - mirrors[i].closedPositionsNetProfit)
+               + Σ(ordersForOpen[i].amount where mirrorID = 0)
+               + Σ(orders[i].amount)
+               + Σ(ordersForOpen[i].totalExternalCosts where mirrorID = 0)
+```
+
+Where:
+
+* `positions` is an array of your open positions
+* `mirrors` is an array of your copy trading portfolios
+* `mirrors[i].positions` is an array of positions within each mirror portfolio
+* `mirrors[i].availableAmount` is the available amount in each mirror portfolio
+* `mirrors[i].closedPositionsNetProfit` is the net profit from closed positions in each mirror portfolio
+* `ordersForOpen` is an array of pending market orders (filtered to only include manual positions where `mirrorID = 0`)
+* `orders` is an array of pending Market-if-touched orders
+* `totalExternalCosts` is the total external costs for each order
+* `amount` is the allocated amount for each position or order
+
+## Examples
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X GET "https://public-api.etoro.com/api/v1/trading/info/demo/pnl" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const url = 'https://public-api.etoro.com/api/v1/trading/info/demo/pnl';
+
+  fetch(url, options)
+      .then(res => res.json())
+      .then(data => {
+          // Sum all position amounts
+          const positionsAmount = data.positions.reduce((sum, pos) => sum + pos.amount, 0);
+          
+          // Sum all mirror position amounts and adjusted available amounts
+          let mirrorsPositionsAmount = 0;
+          let mirrorsAdjustedAmount = 0;
+          data.mirrors.forEach(mirror => {
+              mirrorsPositionsAmount += mirror.positions.reduce((sum, pos) => sum + pos.amount, 0);
+              mirrorsAdjustedAmount += (mirror.availableAmount - mirror.closedPositionsNetProfit);
+          });
+          
+          // Sum manual pending orders (mirrorID = 0)
+          const ordersForOpenAmount = data.ordersForOpen
+              .filter(order => order.mirrorID === 0)
+              .reduce((sum, order) => sum + order.amount, 0);
+          
+          // Sum all orders
+          const ordersAmount = data.orders.reduce((sum, order) => sum + order.amount, 0);
+          
+          // Sum external costs for manual pending orders
+          const externalCosts = data.ordersForOpen
+              .filter(order => order.mirrorID === 0)
+              .reduce((sum, order) => sum + order.totalExternalCosts, 0);
+          
+          const totalInvested = positionsAmount + mirrorsPositionsAmount + mirrorsAdjustedAmount 
+                              + ordersForOpenAmount + ordersAmount + externalCosts;
+          
+          console.log("Total Invested:", totalInvested);
+      })
+      .catch(err => console.error(err));
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  url = "https://public-api.etoro.com/api/v1/trading/info/demo/pnl"
+
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.get(url, headers=headers)
+
+  if response.status_code == 200:
+      data = response.json()
+      
+      # Sum all position amounts
+      positions_amount = sum(pos['amount'] for pos in data['positions'])
+      
+      # Sum all mirror position amounts and adjusted available amounts
+      mirrors_positions_amount = sum(
+          pos['amount'] 
+          for mirror in data['mirrors'] 
+          for pos in mirror['positions']
+      )
+      mirrors_adjusted_amount = sum(
+          mirror['availableAmount'] - mirror['closedPositionsNetProfit']
+          for mirror in data['mirrors']
+      )
+      
+      # Sum manual pending orders (mirrorID = 0)
+      orders_for_open_amount = sum(
+          order['amount'] 
+          for order in data['ordersForOpen'] 
+          if order['mirrorID'] == 0
+      )
+      
+      # Sum all orders
+      orders_amount = sum(order['amount'] for order in data['orders'])
+      
+      # Sum external costs for manual pending orders
+      external_costs = sum(
+          order['totalExternalCosts'] 
+          for order in data['ordersForOpen'] 
+          if order['mirrorID'] == 0
+      )
+      
+      total_invested = (positions_amount + mirrors_positions_amount + mirrors_adjusted_amount 
+                       + orders_for_open_amount + orders_amount + external_costs)
+      
+      print(f"Total Invested: {total_invested}")
+  else:
+      print(f"Error: {response.status_code}")
+  ```
+</CodeGroup>
+
+### Example Calculation
+
+If your account has:
+
+* `positions`: Two positions with `amount` values of 500 and 300
+* `mirrors`: One mirror portfolio with:
+  * Two positions with `amount` values of 200 and 150
+  * `availableAmount`: 100
+  * `closedPositionsNetProfit`: 50
+* `ordersForOpen`: One manual pending order with `amount` of 200 and `totalExternalCosts` of 10 (where `mirrorID = 0`)
+* `orders`: One existing order with `amount` value of 150
+
+Then your total invested would be:
+
+```
+(500 + 300) + (200 + 150) + (100 - 50) + 200 + 150 + 10 = 1560
+```
+
+### Best Practices
+
+1. **Monitor Your Investment:** Regularly check your total invested to understand your capital allocation across all positions and orders.
+2. **Account for Mirror Portfolios:** Remember that mirror portfolios contribute to your total invested through both their positions and adjusted available amounts.
+3. **Include External Costs:** Don't forget to include external costs from manual pending orders in your calculation.
+4. **Use the Correct Environment:** Make sure to use the demo endpoint when testing and the real endpoint for live trading.
+
+
+# Find Instrument ID
+Source: https://api-portal.etoro.com/guides/get-instrument-id
+
+Learn how to resolve a ticker symbol to an eToro Instrument ID.
+
+Most endpoints in the eToro Public API require a numeric `instrumentId` to identify the asset you wish to access, rather than the text-based ticker symbol (e.g., 'AAPL').
+
+To bridge this gap, you must use the Search endpoint to resolve a symbol into its corresponding ID.
+
+## The Resolution Process
+
+Resolving a symbol involves sending a specific query to the market data search endpoint and parsing the result to find the matching instrument record.
+
+### 1. Endpoint
+
+Use the **Search** endpoint to query for the instrument.
+
+`GET https://public-api.etoro.com/api/v1/market-data/search`
+
+### 2. Query Parameters
+
+While the search endpoint accepts general search text, the most precise way to find a specific ID is to filter by the `internalSymbolFull` field.
+
+| Parameter            | Value  | Description                                     |
+| :------------------- | :----- | :---------------------------------------------- |
+| `internalSymbolFull` | `AAPL` | The specific ticker symbol you want to resolve. |
+
+### 3. Header Requirements
+
+Remember to include your authentication headers with every request.
+
+* `x-api-key`
+* `x-user-key`
+* `x-request-id`
+
+## Examples
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X GET "https://public-api.etoro.com/api/v1/market-data/search?internalSymbolFull=AAPL" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const symbol = 'AAPL';
+  const url = `https://public-api.etoro.com/api/v1/market-data/search?internalSymbolFull=${symbol}`;
+
+  fetch(url, options)
+      .then(res => res.json())
+      // Find the exact match in the returned items list
+      .then(res => {
+          const instrument = res.items.find(i => i.internalSymbolFull === symbol);
+          console.log("Instrument ID:", instrument.instrumentId);
+      })
+      .catch(err => console.error(err));
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  symbol = "AAPL"
+  url = "https://public-api.etoro.com/api/v1/market-data/search"
+
+  # Use internalSymbolFull to filter specifically for the symbol
+  params = {
+      "internalSymbolFull": symbol
+  }
+
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.get(url, headers=headers, params=params)
+
+  if response.status_code == 200:
+      data = response.json()
+      # Find the exact match in the returned items list
+      instrument = next((item for item in data['items'] if item['internalSymbolFull'] == symbol), None)
+      
+      if instrument:
+          print(f"Instrument ID: {instrument['instrumentId']}")
+      else:
+          print("Instrument not found")
+  else:
+      print(f"Error: {response.status_code}")
+  ```
+</CodeGroup>
+
+### Best Practices
+
+1. **Verify the Match:** The search might return partial matches or related assets. Always verify that the `internalSymbolFull` property of the returned item exactly matches your requested symbol.
+
+2. **Cache your IDs**: Instrument IDs are immutable: They never change, even if a company rebrands or changes its ticker symbol. While symbols rarely change, relying on the permanent instrumentId ensures your application remains robust against such events. We strongly recommend fetching these IDs once and caching the mapping (e.g., AAPL -> 1001) locally.
+
+
+# Open and close market orders
+Source: https://api-portal.etoro.com/guides/market-orders
+
+Learn how to programmatically execute trades to enter and exit positions using the eToro API.
+
+Once you have resolved your target asset's `instrumentId`, you can begin executing trades. The eToro API separates trading logic into two distinct phases: opening a new position and closing an existing one.
+
+## Opening a Position
+
+Use the v2 order endpoint to open a market position. You can specify exactly one sizing field: `amount`, `units`, or `contracts`.
+
+### Method 1: By Amount (Cash)
+
+This is the most common method for dollar-cost averaging or fixed-budget strategies. You specify the cash value (e.g., \$1,000) and the API calculates the units based on the current market price.
+
+**Endpoint:** `POST /api/v2/trading/execution/orders`
+
+> **Note:** You can apply additional settings such as leverage, stop-loss, and take-profit during this request.
+
+### Method 2: By Units (Volume)
+
+Use this method when you need to control the exact volume of the asset (e.g., buying exactly 1.5 Bitcoin or 10 shares of Apple).
+
+**Endpoint:** `POST /api/v2/trading/execution/orders`
+
+### Example Request (Open by Amount)
+
+The following examples demonstrate the full flow: **Search** for 'BTC' to get its ID, then **Buy** \$1,000 worth of it.
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  # 1. Search for the Instrument ID (Symbol: BTC)
+  # Returns a JSON object containing the "InstrumentID" (e.g., 100000)
+  curl -X GET "https://public-api.etoro.com/api/v1/market-data/search?internalSymbolFull=BTC" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+
+  # 2. Use the ID from step 1 (e.g., 100000) to place the order
+  curl -X POST "https://public-api.etoro.com/api/v2/trading/execution/orders" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>" \
+    -H "Content-Type: application/json" \
+    -d '{
+          "action": "open",
+          "transaction": "buy",
+          "symbol": "BTC",
+          "instrumentId": 100000,
+          "orderType": "mkt",
+          "leverage": 1,
+          "amount": 1000,
+          "orderCurrency": "usd"
+        }'
+  ```
+
+  ```javascript JavaScript theme={null}
+  const crypto = require('crypto');
+
+  const placeOrder = async () => {
+    const symbol = 'BTC';
+    const headers = {
+      'x-api-key': '<YOUR_PUBLIC_KEY>',
+      'x-user-key': '<YOUR_USER_KEY>',
+      'x-request-id': crypto.randomUUID(), // or 'your-unique-uuid'
+      'Content-Type': 'application/json'
+    };
+
+    try {
+      // 1. Get Instrument ID
+      const searchUrl = `https://public-api.etoro.com/api/v1/market-data/search?internalSymbolFull=${symbol}`;
+      const searchRes = await fetch(searchUrl, { headers });
+      const searchData = await searchRes.json();
+      
+      // Find exact match
+      const instrument = searchData.items.find(i => i.internalSymbolFull === symbol);
+      if (!instrument) throw new Error(`Instrument ${symbol} not found`);
+      
+      const instrumentId = instrument.instrumentId;
+      console.log(`Resolved ${symbol} to ID: ${instrumentId}`);
+
+      // 2. Place Order
+      const orderUrl = 'https://public-api.etoro.com/api/v2/trading/execution/orders';
+      const orderBody = {
+        action: 'open',
+        transaction: 'buy',
+        symbol,
+        instrumentId,
+        orderType: 'mkt',
+        leverage: 1,
+        amount: 1000,
+        orderCurrency: 'usd'
+      };
+
+      const orderRes = await fetch(orderUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(orderBody)
+      });
+      
+      console.log("Order Response:", await orderRes.json());
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  placeOrder();
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  symbol = "BTC"
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4()),
+      "Content-Type": "application/json"
+  }
+
+  # 1. Get Instrument ID
+  search_url = "https://public-api.etoro.com/api/v1/market-data/search"
+  search_res = requests.get(search_url, headers=headers, params={"internalSymbolFull": symbol})
+  search_data = search_res.json()
+
+  # Find exact match
+  instrument = next((i for i in search_data['items'] if i['internalSymbolFull'] == symbol), None)
+
+  if instrument:
+      instrument_id = instrument['instrumentId']
+      print(f"Resolved {symbol} to ID: {instrument_id}")
+
+      # 2. Place Order
+      order_url = "https://public-api.etoro.com/api/v2/trading/execution/orders"
+      payload = {
+          "action": "open",
+          "transaction": "buy",
+          "symbol": symbol,
+          "instrumentId": instrument_id,
+          "orderType": "mkt",
+          "leverage": 1,
+          "amount": 1000,
+          "orderCurrency": "usd"
+      }
+
+      order_res = requests.post(order_url, json=payload, headers=headers)
+      print("Order Response:", order_res.json())
+
+  else:
+      print(f"Instrument {symbol} not found")
+  ```
+</CodeGroup>
+
+## Closing a Position
+
+To close a trade, you must reference the specific `positionId` of the open position. You cannot simply "sell" the instrument; you must close the specific line item in your portfolio.
+
+**Endpoint:** `POST /api/v1/trading/execution/market-close-orders/positions/{positionId}`
+
+### Full vs. Partial Close
+
+You can choose to close the entire position or just a portion of it.
+
+* **Full Close:** Omit the `UnitsToDeduct` parameter or set it to `null`. This liquidates the entire position.
+* **Partial Close:** Provide a specific value for `UnitsToDeduct`. Only that portion of the position will be closed, leaving the remainder active.
+
+### Example Request (Close Position)
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  # Closing position ID 12345678
+  curl -X POST "https://public-api.etoro.com/api/v1/trading/execution/market-close-orders/positions/12345678" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>" \
+    -H "Content-Type: application/json" \
+    -d '{
+          "InstrumentId": 100000,
+          "UnitsToDeduct": null
+        }'
+  ```
+
+  ```javascript JavaScript theme={null}
+  const positionId = '12345678';
+  const url = `https://public-api.etoro.com/api/v1/trading/execution/market-close-orders/positions/${positionId}`;
+
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'x-api-key': '<YOUR_PUBLIC_KEY>',
+      'x-user-key': '<YOUR_USER_KEY>',
+      'x-request-id': 'your-uuid-here',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      InstrumentId: 100000,
+      UnitsToDeduct: null
+    })
+  })
+  .then(res => res.json())
+  .then(console.log)
+  .catch(console.error);
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  position_id = "12345678"
+  url = f"https://public-api.etoro.com/api/v1/trading/execution/market-close-orders/positions/{position_id}"
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4()),
+      "Content-Type": "application/json"
+  }
+
+  payload = {
+      "InstrumentId": 100000,
+      "UnitsToDeduct": None
+  }
+
+  response = requests.post(url, json=payload, headers=headers)
+  print(response.json())
+  ```
+</CodeGroup>
+
+## Important Considerations
+
+1. **Instrument IDs:** You must know the numeric `instrumentId` before placing an order. Use the Search endpoint to resolve tickers (e.g., AAPL) to IDs.
+2. **Demo Environment:** When testing, use `POST /api/v2/trading/execution/demo/orders` to avoid risking real capital.
+3. **Market Rates:** It is recommended to check current rates using `GET /api/v1/market-data/instruments/rates` before executing orders to ensure price accuracy.
+
+
+# Manage your Watchlists
+Source: https://api-portal.etoro.com/guides/watchlists
+
+Learn how to create custom watchlists, populate them with assets, and sync your preferences across the eToro ecosystem.
+
+Watchlists are the primary way to organize and track groups of assets on eToro. By managing watchlists via the API, you can programmatically sync your external favorites, create custom sectors (e.g., "My AI Picks"), and control what appears on your main trading dashboard.
+
+## 1. Get Your Watchlists
+
+First, retrieve the list of watchlists currently associated with your account. This will provide you with the `watchlistId` needed for further management actions.
+
+**Endpoint:** `GET /api/v1/watchlists`
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X GET "https://public-api.etoro.com/api/v1/watchlists" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  fetch('https://public-api.etoro.com/api/v1/watchlists', {
+      headers: {
+          'x-api-key': '<YOUR_PUBLIC_KEY>',
+          'x-user-key': '<YOUR_USER_KEY>',
+          'x-request-id': 'your-uuid-here'
+      }
+  })
+  .then(res => res.json())
+  .then(console.log)
+  .catch(console.error);
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  url = "https://public-api.etoro.com/api/v1/watchlists"
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.get(url, headers=headers)
+  print(response.json())
+  ```
+</CodeGroup>
+
+> **Note:** You can use the `ensureBuiltinWatchlists` parameter to make sure system default lists are included in the response.
+
+## 2. Create a New Watchlist
+
+You can create a custom watchlist by specifying a name.
+
+**Endpoint:** `POST /api/v1/watchlists`
+
+| Parameter | Type  | Description                                                    |
+| --------- | ----- | -------------------------------------------------------------- |
+| `name`    | Query | The display name for your new watchlist (e.g., "Tech Stocks"). |
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X POST "https://public-api.etoro.com/api/v1/watchlists?name=Tech%20Stocks" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const name = 'Tech Stocks';
+  const url = `https://public-api.etoro.com/api/v1/watchlists?name=${encodeURIComponent(name)}`;
+
+  fetch(url, {
+      method: 'POST',
+      headers: {
+          'x-api-key': '<YOUR_PUBLIC_KEY>',
+          'x-user-key': '<YOUR_USER_KEY>',
+          'x-request-id': 'your-uuid-here'
+      }
+  })
+  .then(res => res.json())
+  .then(console.log)
+  .catch(console.error);
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  url = "https://public-api.etoro.com/api/v1/watchlists"
+  params = {"name": "Tech Stocks"}
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.post(url, params=params, headers=headers)
+  print(response.json())
+  ```
+</CodeGroup>
+
+## 3. Add Instruments to a Watchlist
+
+Once a watchlist is created, you can add instruments to it using its `watchlistId`.
+
+**Endpoint:** `POST /api/v1/watchlists/{watchlistId}/items`
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X POST "https://public-api.etoro.com/api/v1/watchlists/{watchlistId}/items" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>" \
+    -H "Content-Type: application/json" \
+    -d '[1001, 1002]'
+  ```
+
+  ```javascript JavaScript theme={null}
+  const watchlistId = '12345';
+  const url = `https://public-api.etoro.com/api/v1/watchlists/${watchlistId}/items`;
+
+  fetch(url, {
+      method: 'POST',
+      headers: {
+          'x-api-key': '<YOUR_PUBLIC_KEY>',
+          'x-user-key': '<YOUR_USER_KEY>',
+          'x-request-id': 'your-uuid-here',
+          'Content-Type': 'application/json'
+      },
+      body: JSON.stringify([1001, 1002])
+  })
+  .then(res => res.json())
+  .then(console.log)
+  .catch(console.error);
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  watchlist_id = "12345"
+  url = f"https://public-api.etoro.com/api/v1/watchlists/{watchlist_id}/items"
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4()),
+      "Content-Type": "application/json"
+  }
+
+  payload = [1001, 1002]
+
+  # payload is a list of instrument IDs
+  response = requests.post(url, json=payload, headers=headers)
+  print(response.json())
+  ```
+</CodeGroup>
+
+## 4. Set a Default Watchlist
+
+The "Default" watchlist is the one that appears immediately when you log in.
+
+**Endpoint:** `PUT /api/v1/watchlists/setUserSelectedUserDefault/{watchlistId}`
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X PUT "https://public-api.etoro.com/api/v1/watchlists/setUserSelectedUserDefault/12345" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const watchlistId = '12345';
+  const url = `https://public-api.etoro.com/api/v1/watchlists/setUserSelectedUserDefault/${watchlistId}`;
+
+  fetch(url, {
+      method: 'PUT',
+      headers: {
+          'x-api-key': '<YOUR_PUBLIC_KEY>',
+          'x-user-key': '<YOUR_USER_KEY>',
+          'x-request-id': 'your-uuid-here'
+      }
+  })
+  .then(res => res.json())
+  .then(console.log)
+  .catch(console.error);
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  watchlist_id = "12345"
+  url = f"https://public-api.etoro.com/api/v1/watchlists/setUserSelectedUserDefault/{watchlist_id}"
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.put(url, headers=headers)
+  print(response.json())
+  ```
+</CodeGroup>
+
+## 5. Delete a Watchlist
+
+Remove a watchlist and all its contained items permanently.
+
+**Endpoint:** `DELETE /api/v1/watchlists/{watchlistId}`
+
+<CodeGroup>
+  ```bash cURL theme={null}
+  curl -X DELETE "https://public-api.etoro.com/api/v1/watchlists/12345" \
+    -H "x-api-key: <YOUR_PUBLIC_KEY>" \
+    -H "x-user-key: <YOUR_USER_KEY>" \
+    -H "x-request-id: <UUID>"
+  ```
+
+  ```javascript JavaScript theme={null}
+  const watchlistId = '12345';
+  const url = `https://public-api.etoro.com/api/v1/watchlists/${watchlistId}`;
+
+  fetch(url, {
+      method: 'DELETE',
+      headers: {
+          'x-api-key': '<YOUR_PUBLIC_KEY>',
+          'x-user-key': '<YOUR_USER_KEY>',
+          'x-request-id': 'your-uuid-here'
+      }
+  })
+  .then(res => res.json())
+  .then(console.log)
+  .catch(console.error);
+  ```
+
+  ```python Python theme={null}
+  import requests
+  import uuid
+
+  watchlist_id = "12345"
+  url = f"https://public-api.etoro.com/api/v1/watchlists/{watchlist_id}"
+  headers = {
+      "x-api-key": "<YOUR_PUBLIC_KEY>",
+      "x-user-key": "<YOUR_USER_KEY>",
+      "x-request-id": str(uuid.uuid4())
+  }
+
+  response = requests.delete(url, headers=headers)
+  print(response.json())
+  ```
+</CodeGroup>
+
+
+# Introduction
+Source: https://api-portal.etoro.com/index
+
+Welcome to the eToro Developer Portal
+
+Welcome to the eToro Public API. Whether you are building an algorithmic trading bot, a custom portfolio dashboard, or integrating eToro data into your fintech app, our API provides the tools you need to access real-time market data, manage orders, and tap into our unique social trading features.
+
+<Note>
+  Note: To access the API, your eToro account must be verified. If the API key isn't showing in your settings, please finish the verification process.
+</Note>
+
+### What can you build?
+
+* **Algorithmic Trading:** Execute trades programmatically with low-latency order placement.
+* **Social Analytics:** Analyze the performance of Pro Investors and Smart Portfolios.
+* **Market Monitors:** Stream real-time price data for Crypto, Stocks, ETFs, Commodities, and more.
+* **Portfolio Management:** Automate rebalancing and track P\&L across your portfolio.
+* **Watchlists:** Retrieve and manage private and public watchlists.
+* **Feeds:** Access user and instrument feed posts and write your own posts.
+
+### Explore the Documentation
+
+<CardGroup>
+  <Card title="Find Instrument ID" icon="magnifying-glass" href="/guides/get-instrument-id">
+    Learn how to resolve ticker symbols (e.g. 'BTC') to Instrument IDs.
+  </Card>
+
+  <Card title="Open & Close Orders" icon="chart-line" href="/guides/market-orders">
+    Programmatically execute trades and manage your positions.
+  </Card>
+
+  <Card title="Manage Watchlists" icon="list" href="/guides/watchlists">
+    Create, update, and organize your custom watchlists.
+  </Card>
+
+  <Card title="API Reference" icon="code" href="/api-reference">
+    Explore the full OpenAPI specification and endpoint details.
+  </Card>
+</CardGroup>
+
+
+# Antigravity
+Source: https://api-portal.etoro.com/vibe-code/antigravity
+
+Integrate eToro API documentation into Antigravity IDE
+
+Antigravity is an agent-first IDE designed for autonomous execution and vibe coding. You can configure the eToro Documentation MCP to allow its agents to access our API references.
+
+## Configuration
+
+<Steps>
+  <Step title="Locate MCP Configuration">
+    Navigate to your home directory and find the `.antigravity` folder. Look for (or create) the `mcp_config.json` file.
+  </Step>
+
+  <Step title="Configure mcp_config.json">
+    Paste the following configuration into the file:
+
+    ```json theme={null}
+    {
+      "mcpServers": {
+        "etoro-api-docs": {
+          "url": "https://api-portal.etoro.com/mcp"
+        }
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Restart Antigravity">
+    Restart the IDE to apply the changes.
+  </Step>
+</Steps>
+
+## Usage
+
+Once configured, you can issue natural language commands to your agents involving the eToro API.
+
+**Examples:**
+
+* "Create a Python script that connects to the eToro WebSocket API using the authentication method described in the docs."
+* "Explain the JSON structure for a market order from the eToro API reference."
+
+The agents will use the MCP connection to read the documentation and implement the requested features.
+
+
+# Base44
+Source: https://api-portal.etoro.com/vibe-code/base44
+
+Create custom eToro apps using Base44's no-code platform
+
+Base44 is a powerful no-code development platform that partners with eToro to allow you to build custom trading applications and tools without writing extensive code.
+
+<Note>
+  We are currently rolling out Base44 integration to our users in stages. If you don't see this feature yet, stay tuned as we expand availability!
+</Note>
+
+## Getting Started
+
+If you have access to Base44, please contact your **Account Manager** to help you create your first application.
+
+<Steps>
+  <Step title="Access eToro App Store">
+    Navigate to the [eToro App Store](https://www.etoro.com/marketplace) to begin.
+  </Step>
+</Steps>
+
+## Features
+
+* **Visual Builder**: Design your app's interface and logic using Base44's drag-and-drop tools.
+* **Native Integration**: Access eToro's real-time market data and portfolio features directly within Base44 components.
+* **Vibe Coding**: Use natural language prompts to generate complex logic and workflows.
+
+
+# Claude Code
+Source: https://api-portal.etoro.com/vibe-code/claude-code
+
+Integrate eToro API documentation into Claude Code using MCP
+
+Claude Code is an agentic coding tool that lives in your terminal. You can configure it to access the eToro API documentation via the Model Context Protocol (MCP).
+
+## Configuration
+
+Run the following command in your terminal to add the eToro Docs MCP server:
+
+```bash theme={null}
+claude mcp add --transport http etoro-api-docs https://api-portal.etoro.com/mcp
+```
+
+<Note>
+  This command registers the MCP server with Claude Code, allowing it to query the documentation during your coding sessions.
+</Note>
+
+## Verification
+
+To confirm that the MCP server has been added successfully, run:
+
+```bash theme={null}
+claude mcp list
+```
+
+You should see `etoro-api-docs` in the list of available MCP servers.
+
+## Usage
+
+Once configured, you can ask Claude Code questions about the eToro API directly from your terminal.
+
+**Examples:**
+
+* `claude "How do I authenticate with the eToro WebSocket API?"`
+* `claude "Generate a Python script to place a market order using the eToro API"`
+
+Claude Code will use the MCP connection to read the documentation and provide accurate answers and code snippets.
+
+
+# Cursor
+Source: https://api-portal.etoro.com/vibe-code/cursor
+
+Integrate eToro API documentation into Cursor using MCP
+
+You can access the eToro API documentation directly within Cursor using the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/). This allows Cursor's AI to search and reference the documentation while you code.
+
+## Configuration
+
+<a href="cursor://anysphere.cursor-deeplink/mcp/install?name=etoro-api-docs&config=eyJ1cmwiOiJodHRwczovL2FwaS1wb3J0YWwuZXRvcm8uY29tL21jcCJ9">
+  <span>Install on Cursor</span>
+</a>
+
+Or configure manually:
+
+<Steps>
+  <Step title="Open Cursor Settings">
+    Navigate to **Cursor Settings** > **Tools & MCP** > **Installed MCP Servers**.
+  </Step>
+
+  <Step title="Add New MCP Server">
+    Click on **Add Custom MCP**. This will open the `mcp.json` configuration file.
+  </Step>
+
+  <Step title="Configure mcp.json">
+    Paste the following configuration into the file:
+
+    ```json theme={null}
+    {
+      "mcpServers": {
+        "etoro-api-docs": {
+          "url": "https://api-portal.etoro.com/mcp"
+        }
+      }
+    }
+    ```
+  </Step>
+</Steps>
+
+## Usage
+
+Once configured, you can ask Cursor about the eToro API. For example:
+
+* "What are the parameters for placing a market order?"
+* "How do I authenticate with the WebSocket API?"
+
+Cursor will use the MCP server to retrieve the relevant documentation sections.
+
+
+# Windsurf
+Source: https://api-portal.etoro.com/vibe-code/windsurf
+
+Integrate eToro API documentation into Windsurf IDE
+
+Windsurf is an AI-powered IDE by Codeium that allows for "flow" state coding. By adding the eToro Documentation MCP, you can enable the Cascade AI assistant to reference our API docs.
+
+## Configuration
+
+<Steps>
+  <Step title="Locate MCP Configuration">
+    Navigate to your home directory and find the `.windsurf` folder. Look for (or create) the `mcp_config.json` file.
+  </Step>
+
+  <Step title="Configure mcp_config.json">
+    Paste the following configuration into the file:
+
+    ```json theme={null}
+    {
+      "mcpServers": {
+        "etoro-api-docs": {
+          "url": "https://api-portal.etoro.com/mcp"
+        }
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Restart Windsurf">
+    Restart the IDE to apply the changes.
+  </Step>
+</Steps>
+
+## Usage
+
+You can reference the documentation in your conversation with Cascade.
+
+**Example queries:**
+
+* "How do I subscribe to real-time quotes using the eToro WebSocket?"
+* "@eToro Docs What are the rate limits for the REST API?"
+
+Cascade will pull the relevant information to answer your questions and help generate code.
+
+

@@ -1,0 +1,707 @@
+{
+  "fetched_at_utc": "2026-06-01T19:58:03Z",
+  "source": "https://api-portal.etoro.com",
+  "count": 100,
+  "items": [
+    {
+      "url": "https://api-portal.etoro.com/llms.txt",
+      "path": "docs/etoro-api/llms.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 25040
+    },
+    {
+      "url": "https://api-portal.etoro.com/llms-full.txt",
+      "path": "docs/etoro-api/llms-full.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 97471
+    },
+    {
+      "url": "https://api-portal.etoro.com/ai-agents/etoro-skill.md",
+      "path": "docs/etoro-api/ai-agents/etoro-skill.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1062
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/agent-portfolios/create-agent-portfolio.md",
+      "path": "docs/etoro-api/api-reference/agent-portfolios/create-agent-portfolio.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 12620
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/agent-portfolios/create-user-token.md",
+      "path": "docs/etoro-api/api-reference/agent-portfolios/create-user-token.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 7133
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/agent-portfolios/delete-agent-portfolio.md",
+      "path": "docs/etoro-api/api-reference/agent-portfolios/delete-agent-portfolio.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5071
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/agent-portfolios/delete-user-token.md",
+      "path": "docs/etoro-api/api-reference/agent-portfolios/delete-user-token.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4941
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/agent-portfolios/get-agent-portfolios.md",
+      "path": "docs/etoro-api/api-reference/agent-portfolios/get-agent-portfolios.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 7636
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/agent-portfolios/update-user-token.md",
+      "path": "docs/etoro-api/api-reference/agent-portfolios/update-user-token.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 6725
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/asset-explorer/discover-instruments.md",
+      "path": "docs/etoro-api/api-reference/asset-explorer/discover-instruments.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 12846
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/asset-explorer/get-an-instrument-by-symbol.md",
+      "path": "docs/etoro-api/api-reference/asset-explorer/get-an-instrument-by-symbol.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 11090
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/asset-explorer/get-an-instrument-by-symbol-using-a-field-shortener.md",
+      "path": "docs/etoro-api/api-reference/asset-explorer/get-an-instrument-by-symbol-using-a-field-shortener.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 11796
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/comments/create-a-comment-on-a-post.md",
+      "path": "docs/etoro-api/api-reference/comments/create-a-comment-on-a-post.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 12473
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-if-touched-order-that-has-not-yet-been-executed.md",
+      "path": "docs/etoro-api/api-reference/deprecated/cancels-a-market-if-touched-order-that-has-not-yet-been-executed.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4233
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-if-touched-order-that-has-not-yet-been-executed-1.md",
+      "path": "docs/etoro-api/api-reference/deprecated/cancels-a-market-if-touched-order-that-has-not-yet-been-executed-1.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4219
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-order-for-open-before-it-is-executed.md",
+      "path": "docs/etoro-api/api-reference/deprecated/cancels-a-market-order-for-open-before-it-is-executed.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4261
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/cancels-a-market-order-for-open-before-it-is-executed-1.md",
+      "path": "docs/etoro-api/api-reference/deprecated/cancels-a-market-order-for-open-before-it-is-executed-1.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4247
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/create-a-market-order-to-open-a-position-by-specifying-the-amount-of-cash-you-would-like-to-use-in-the-trade.md",
+      "path": "docs/etoro-api/api-reference/deprecated/create-a-market-order-to-open-a-position-by-specifying-the-amount-of-cash-you-would-like-to-use-in-the-trade.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9899
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/create-a-market-order-to-open-a-position-by-specifying-the-amount-of-cash-you-would-like-to-use-in-the-trade-1.md",
+      "path": "docs/etoro-api/api-reference/deprecated/create-a-market-order-to-open-a-position-by-specifying-the-amount-of-cash-you-would-like-to-use-in-the-trade-1.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9885
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/get-order-information-and-position-details-for-demo-account.md",
+      "path": "docs/etoro-api/api-reference/deprecated/get-order-information-and-position-details-for-demo-account.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 13643
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/get-order-information-and-position-details-for-real-account.md",
+      "path": "docs/etoro-api/api-reference/deprecated/get-order-information-and-position-details-for-real-account.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 13643
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/places-a-market-if-touched-order-similar-to-limit-order-to-open-a-position-when-a-threshold-price-is-reached.md",
+      "path": "docs/etoro-api/api-reference/deprecated/places-a-market-if-touched-order-similar-to-limit-order-to-open-a-position-when-a-threshold-price-is-reached.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 8521
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/places-a-market-if-touched-order-similar-to-limit-order-to-open-a-position-when-a-threshold-price-is-reached-1.md",
+      "path": "docs/etoro-api/api-reference/deprecated/places-a-market-if-touched-order-similar-to-limit-order-to-open-a-position-when-a-threshold-price-is-reached-1.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 8507
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/places-a-market-order-to-open-a-position-by-specifying-the-number-of-units-you-would-like-to-trade.md",
+      "path": "docs/etoro-api/api-reference/deprecated/places-a-market-order-to-open-a-position-by-specifying-the-number-of-units-you-would-like-to-trade.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 10650
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated/places-a-market-order-to-open-a-position-by-specifying-the-number-of-units-you-would-like-to-trade-1.md",
+      "path": "docs/etoro-api/api-reference/deprecated/places-a-market-order-to-open-a-position-by-specifying-the-number-of-units-you-would-like-to-trade-1.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 10636
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/feeds/create-a-new-discussion-post.md",
+      "path": "docs/etoro-api/api-reference/feeds/create-a-new-discussion-post.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 16686
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/feeds/get-instrument-feed-posts.md",
+      "path": "docs/etoro-api/api-reference/feeds/get-instrument-feed-posts.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 15920
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/feeds/get-user-feed-posts.md",
+      "path": "docs/etoro-api/api-reference/feeds/get-user-feed-posts.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 15763
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/identity/get-authenticated-user-identity.md",
+      "path": "docs/etoro-api/api-reference/identity/get-authenticated-user-identity.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4105
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/fetch-available-instrument-types-asset-classes-such-as-stocks-etfs-commodities-etc.md",
+      "path": "docs/etoro-api/api-reference/market-data/fetch-available-instrument-types-asset-classes-such-as-stocks-etfs-commodities-etc.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3576
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/get-historical-candles-data-for-an-instrument.md",
+      "path": "docs/etoro-api/api-reference/market-data/get-historical-candles-data-for-an-instrument.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9204
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/get-historical-closing-prices-for-all-instruments.md",
+      "path": "docs/etoro-api/api-reference/market-data/get-historical-closing-prices-for-all-instruments.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 6353
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/gets-data-on-available-stocks-industries.md",
+      "path": "docs/etoro-api/api-reference/market-data/gets-data-on-available-stocks-industries.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3448
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/retrieve-current-market-rates-and-pricing-information-for-specified-instruments.md",
+      "path": "docs/etoro-api/api-reference/market-data/retrieve-current-market-rates-and-pricing-information-for-specified-instruments.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 6983
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/retrieves-a-list-of-exchanges-supported-by-the-platform-along-with-basic-descriptive-data.md",
+      "path": "docs/etoro-api/api-reference/market-data/retrieves-a-list-of-exchanges-supported-by-the-platform-along-with-basic-descriptive-data.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3520
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/retrieves-metadata-for-specified-instruments-including-display-names-exchange-ids-and-classification.md",
+      "path": "docs/etoro-api/api-reference/market-data/retrieves-metadata-for-specified-instruments-including-display-names-exchange-ids-and-classification.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5699
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/market-data/search-for-instruments.md",
+      "path": "docs/etoro-api/api-reference/market-data/search-for-instruments.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 12017
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/notifications/get-in-app-notifications.md",
+      "path": "docs/etoro-api/api-reference/notifications/get-in-app-notifications.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5886
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/notifications/mark-all-notifications-as-read.md",
+      "path": "docs/etoro-api/api-reference/notifications/mark-all-notifications-as-read.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3035
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/pi-data/get-copiers-public-info.md",
+      "path": "docs/etoro-api/api-reference/pi-data/get-copiers-public-info.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4966
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/cancels-a-pending-market-order-for-close-for-the-specified-order-id.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/cancels-a-pending-market-order-for-close-for-the-specified-order-id.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3987
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/cancels-an-order-before-it-is-executed.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/cancels-an-order-before-it-is-executed.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5183
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/create-an-order.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/create-an-order.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 10291
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/creates-a-market-order-to-close-a-position-or-partially-close-it-by-specifying-the-number-of-units-to-deduct.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/creates-a-market-order-to-close-a-position-or-partially-close-it-by-specifying-the-number-of-units-to-deduct.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 6796
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/get-demo-account-pnl-and-portfolio-details.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/get-demo-account-pnl-and-portfolio-details.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 33000
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/get-order-information-and-position-details-for-demo-account.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/get-order-information-and-position-details-for-demo-account.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 16928
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/list-trading-history.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/list-trading-history.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 6595
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-demo/retrieve-comprehensive-portfolio-information-including-positions-orders-and-account-status.md",
+      "path": "docs/etoro-api/api-reference/trading-demo/retrieve-comprehensive-portfolio-information-including-positions-orders-and-account-status.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 23973
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/cancels-a-pending-market-order-for-close-for-the-specified-order-id.md",
+      "path": "docs/etoro-api/api-reference/trading-real/cancels-a-pending-market-order-for-close-for-the-specified-order-id.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3973
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/cancels-an-order-before-it-is-executed.md",
+      "path": "docs/etoro-api/api-reference/trading-real/cancels-an-order-before-it-is-executed.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5173
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/create-an-order.md",
+      "path": "docs/etoro-api/api-reference/trading-real/create-an-order.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9940
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/creates-a-market-order-to-close-a-position-or-partially-close-it-by-specifying-the-number-of-units-to-deduct.md",
+      "path": "docs/etoro-api/api-reference/trading-real/creates-a-market-order-to-close-a-position-or-partially-close-it-by-specifying-the-number-of-units-to-deduct.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 6782
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/get-order-information-and-position-details-for-real-account.md",
+      "path": "docs/etoro-api/api-reference/trading-real/get-order-information-and-position-details-for-real-account.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 16918
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/get-real-account-pnl-and-portfolio-details.md",
+      "path": "docs/etoro-api/api-reference/trading-real/get-real-account-pnl-and-portfolio-details.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 33000
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/list-trading-history.md",
+      "path": "docs/etoro-api/api-reference/trading-real/list-trading-history.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 6586
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/trading-real/retrieve-comprehensive-portfolio-information-including-positions-orders-and-account-status.md",
+      "path": "docs/etoro-api/api-reference/trading-real/retrieve-comprehensive-portfolio-information-including-positions-orders-and-account-status.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 23959
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/users-info/comprehensive-search-and-analytics-engine-for-user-discovery-and-analysis.md",
+      "path": "docs/etoro-api/api-reference/users-info/comprehensive-search-and-analytics-engine-for-user-discovery-and-analysis.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 15127
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/users-info/get-the-live-portfolio-of-a-user.md",
+      "path": "docs/etoro-api/api-reference/users-info/get-the-live-portfolio-of-a-user.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 10067
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/users-info/get-trade-info-for-a-specific-user.md",
+      "path": "docs/etoro-api/api-reference/users-info/get-trade-info-for-a-specific-user.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 10634
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/users-info/retrieve-comprehensive-user-profile-data-and-aggregated-account-information.md",
+      "path": "docs/etoro-api/api-reference/users-info/retrieve-comprehensive-user-profile-data-and-aggregated-account-information.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 14240
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/users-info/retrieve-detailed-historical-performance-metrics-and-analytics-for-a-specified-user.md",
+      "path": "docs/etoro-api/api-reference/users-info/retrieve-detailed-historical-performance-metrics-and-analytics-for-a-specified-user.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4205
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/users-info/retrieve-granular-performance-data-for-specific-time-periods.md",
+      "path": "docs/etoro-api/api-reference/users-info/retrieve-granular-performance-data-for-specific-time-periods.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5577
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/add-items-to-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/add-items-to-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5439
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/change-watchlist-rank.md",
+      "path": "docs/etoro-api/api-reference/watchlists/change-watchlist-rank.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3207
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/create-a-new-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/create-a-new-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9683
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/create-default-watchlist-with-selected-items.md",
+      "path": "docs/etoro-api/api-reference/watchlists/create-default-watchlist-with-selected-items.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9406
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/create-watchlist-and-set-as-default.md",
+      "path": "docs/etoro-api/api-reference/watchlists/create-watchlist-and-set-as-default.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9768
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/delete-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/delete-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 2967
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/get-curated-lists.md",
+      "path": "docs/etoro-api/api-reference/watchlists/get-curated-lists.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4453
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/get-default-watchlist-items.md",
+      "path": "docs/etoro-api/api-reference/watchlists/get-default-watchlist-items.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5697
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/get-market-recommendations.md",
+      "path": "docs/etoro-api/api-reference/watchlists/get-market-recommendations.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3933
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/get-single-public-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/get-single-public-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 8012
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/get-single-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/get-single-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9709
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/get-user-watchlists.md",
+      "path": "docs/etoro-api/api-reference/watchlists/get-user-watchlists.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9862
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/get-users-public-watchlists.md",
+      "path": "docs/etoro-api/api-reference/watchlists/get-users-public-watchlists.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 9481
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/remove-items-from-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/remove-items-from-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5467
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/rename-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/rename-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3185
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/set-a-specific-watchlist-as-users-default.md",
+      "path": "docs/etoro-api/api-reference/watchlists/set-a-specific-watchlist-as-users-default.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3142
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/watchlists/update-items-in-watchlist.md",
+      "path": "docs/etoro-api/api-reference/watchlists/update-items-in-watchlist.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5473
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/websocket/authentication.md",
+      "path": "docs/etoro-api/api-reference/websocket/authentication.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1849
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/websocket/example-code.md",
+      "path": "docs/etoro-api/api-reference/websocket/example-code.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1289
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/websocket/overview.md",
+      "path": "docs/etoro-api/api-reference/websocket/overview.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1263
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/websocket/topics.md",
+      "path": "docs/etoro-api/api-reference/websocket/topics.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5248
+    },
+    {
+      "url": "https://api-portal.etoro.com/getting-started/authentication.md",
+      "path": "docs/etoro-api/getting-started/authentication.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 11375
+    },
+    {
+      "url": "https://api-portal.etoro.com/getting-started/rate-limits.md",
+      "path": "docs/etoro-api/getting-started/rate-limits.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 2283
+    },
+    {
+      "url": "https://api-portal.etoro.com/guides/calculate-available-cash.md",
+      "path": "docs/etoro-api/guides/calculate-available-cash.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 4705
+    },
+    {
+      "url": "https://api-portal.etoro.com/guides/calculate-equity.md",
+      "path": "docs/etoro-api/guides/calculate-equity.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 7463
+    },
+    {
+      "url": "https://api-portal.etoro.com/guides/calculate-profit-loss.md",
+      "path": "docs/etoro-api/guides/calculate-profit-loss.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 5184
+    },
+    {
+      "url": "https://api-portal.etoro.com/guides/calculate-total-invested.md",
+      "path": "docs/etoro-api/guides/calculate-total-invested.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 7131
+    },
+    {
+      "url": "https://api-portal.etoro.com/guides/get-instrument-id.md",
+      "path": "docs/etoro-api/guides/get-instrument-id.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 3685
+    },
+    {
+      "url": "https://api-portal.etoro.com/guides/market-orders.md",
+      "path": "docs/etoro-api/guides/market-orders.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 7971
+    },
+    {
+      "url": "https://api-portal.etoro.com/guides/watchlists.md",
+      "path": "docs/etoro-api/guides/watchlists.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 7416
+    },
+    {
+      "url": "https://api-portal.etoro.com/index.md",
+      "path": "docs/etoro-api/index.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1925
+    },
+    {
+      "url": "https://api-portal.etoro.com/vibe-code/antigravity.md",
+      "path": "docs/etoro-api/vibe-code/antigravity.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1440
+    },
+    {
+      "url": "https://api-portal.etoro.com/vibe-code/base44.md",
+      "path": "docs/etoro-api/vibe-code/base44.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1188
+    },
+    {
+      "url": "https://api-portal.etoro.com/vibe-code/claude-code.md",
+      "path": "docs/etoro-api/vibe-code/claude-code.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1355
+    },
+    {
+      "url": "https://api-portal.etoro.com/vibe-code/cursor.md",
+      "path": "docs/etoro-api/vibe-code/cursor.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1730
+    },
+    {
+      "url": "https://api-portal.etoro.com/vibe-code/windsurf.md",
+      "path": "docs/etoro-api/vibe-code/windsurf.md",
+      "status": 200,
+      "content_type": "text/markdown; charset=utf-8",
+      "bytes": 1327
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/openapi.json",
+      "path": "docs/etoro-api/api-reference/openapi.json",
+      "status": 200,
+      "content_type": "application/octet-stream, application/json",
+      "bytes": 528429
+    },
+    {
+      "url": "https://api-portal.etoro.com/api-reference/deprecated-openapi.json",
+      "path": "docs/etoro-api/api-reference/deprecated-openapi.json",
+      "status": 200,
+      "content_type": "application/octet-stream, application/json",
+      "bytes": 81199
+    }
+  ]
+}
