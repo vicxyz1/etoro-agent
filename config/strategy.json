@@ -1,0 +1,37 @@
+{
+  "objective": "growth_with_risk_control",
+  "holding_period": "2w-3m",
+  "max_positions": 8,
+  "min_cash_pct": 20.0,
+  "target_cash_pct": 25.0,
+  "max_single_position_pct": 20.0,
+  "max_new_position_pct": 12.0,
+  "rebalance_threshold_pct": 3.0,
+  "max_total_invested_pct": 80.0,
+  "require_stop_loss": true,
+  "require_take_profit": false,
+  "allow_leverage": false,
+  "allowed_sides": ["BUY"],
+  "blocked_symbols": [],
+  "theme_by_symbol": {
+    "APLD": "ai_infrastructure",
+    "CDE": "precious_metals",
+    "QQQ": "broad_tech",
+    "RKLB": "space",
+    "IONQ": "quantum",
+    "PLTR": "ai_software",
+    "APP": "adtech_ai",
+    "NVDA": "semiconductors"
+  },
+  "max_theme_pct": {
+    "ai_infrastructure": 25.0,
+    "precious_metals": 25.0,
+    "broad_tech": 35.0,
+    "space": 20.0,
+    "quantum": 15.0,
+    "ai_software": 20.0,
+    "adtech_ai": 15.0,
+    "semiconductors": 25.0,
+    "unknown": 20.0
+  }
+}
