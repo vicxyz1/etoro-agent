@@ -21,7 +21,9 @@
     "IONQ": "quantum",
     "PLTR": "ai_software",
     "APP": "adtech_ai",
-    "NVDA": "semiconductors"
+    "NVDA": "semiconductors",
+    "AMD": "semiconductors",
+    "SMH": "semiconductors"
   },
   "max_theme_pct": {
     "ai_infrastructure": 25.0,

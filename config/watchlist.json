@@ -1,0 +1,16 @@
+{
+  "default_symbols": [
+    "APLD",
+    "CDE",
+    "QQQ",
+    "RKLB",
+    "IONQ",
+    "PLTR",
+    "NVDA",
+    "APP",
+    "AMD",
+    "SMH"
+  ],
+  "benchmark_symbol": "QQQ",
+  "notes": "Research candidates only. Ranking does not execute trades. Keep this list focused; add symbols only when they fit the strategy thesis."
+}
