@@ -46,6 +46,10 @@ V2_BASE_URL = os.environ.get("ETORO_V2_BASE_URL", API_HOST + "/api/v2")
 DEFAULT_API_KEY = "sdgdskldFPLGfjHn1421dgnlxdGTbngdflg6290bRjslfihsjhSDsdgGHH25hjf"
 API_KEY = os.environ.get("ETORO_API_KEY", DEFAULT_API_KEY)
 USER_KEY = os.environ.get("ETORO_USER_KEY", "")
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+ETORO_AGENT_REAL_BUDGET_USD = os.environ.get("ETORO_AGENT_REAL_BUDGET_USD", "")
+ETORO_AGENT_VIRTUAL_BALANCE_USD = os.environ.get("ETORO_AGENT_VIRTUAL_BALANCE_USD", "10000")
 DATA_DIR = ROOT / "data"
 LOG_DIR = ROOT / "logs"
 TRADES_FILE = DATA_DIR / "trades.jsonl"
@@ -61,6 +65,29 @@ def require_user_key(user_key: str | None = None) -> str:
     if not key:
         raise SystemExit("Missing ETORO_USER_KEY in .env")
     return key
+
+
+def require_telegram_config() -> tuple[str, str]:
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        raise SystemExit("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in .env")
+    return TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+
+
+def send_telegram_message(text: str, *, disable_web_page_preview: bool = True, reply_markup: dict | None = None) -> dict:
+    """Send a Telegram bot message using TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID from .env."""
+    token, chat_id = require_telegram_config()
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = {
+        "chat_id": chat_id,
+        "text": text,
+        "disable_web_page_preview": disable_web_page_preview,
+    }
+    if reply_markup is not None:
+        payload["reply_markup"] = reply_markup
+    resp = requests.post(url, json=payload, timeout=30)
+    if resp.status_code >= 400:
+        raise RuntimeError(f"Telegram sendMessage failed: HTTP {resp.status_code}: {resp.text[:500]}")
+    return resp.json() if resp.text else {}
 
 
 def api_headers(require_auth: bool = True, content_type: bool = False, user_key: str | None = None) -> dict:
