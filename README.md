@@ -121,27 +121,37 @@ Logs go to `logs/monitor.log`, `logs/portfolio_monitor.log`, and `logs/telegram_
 
 ## Telegram order approval chatbot
 
-Polling is supported, so no webhook/ngrok is required. Add Telegram config to `.env`, then add queued orders to `config/confirmed_order_queue.json` with status `pending_approval` (or `pending`, `triggered`, `signal_triggered`, `awaiting_approval`). The bot sends Approve/Reject buttons and updates the queue status to `approved` or `rejected`; it never places trades by itself.
+The approval chatbot uses a Telegram webhook (works well behind Cloudflare Tunnel). Add Telegram config to `.env`, then add queued orders to `config/confirmed_order_queue.json` with status `pending_approval` (or `pending`, `triggered`, `signal_triggered`, `awaiting_approval`). The bot sends Approve/Reject buttons and updates the queue status to `approved` or `rejected`; it never places trades by itself.
 
-Run one polling pass:
-
-```bash
-scripts/telegram_order_approval_bot.py
-```
-
-Run continuously in a terminal:
+Run the local webhook server:
 
 ```bash
-scripts/telegram_order_approval_bot.py --loop
+scripts/telegram_order_approval_bot.py --webhook-server --host 127.0.0.1 --port 8080
 ```
 
-Install polling via cron once per minute:
+Expose it with Cloudflare Tunnel, then register Telegram's webhook with the public HTTPS URL plus the webhook path:
+
+```bash
+# Example if your tunnel hostname is https://bot.example.com
+scripts/telegram_order_approval_bot.py --set-webhook https://bot.example.com/telegram-order-approval --drop-pending-updates
+scripts/telegram_order_approval_bot.py --webhook-info
+```
+
+Optional webhook hardening: set `TELEGRAM_WEBHOOK_SECRET` in `.env`, pass the same value with `--webhook-secret` if not using `.env`, and re-run `--set-webhook`.
+
+To only scan the local queue and send approval buttons for new pending orders:
+
+```bash
+scripts/telegram_order_approval_bot.py --notify-pending
+```
+
+Install that local queue scan via cron once per minute:
 
 ```bash
 scripts/install_cron_order_approval_bot.sh
 ```
 
-You can also use Telegram commands: `/orders`, `/approve ORDER_ID`, `/reject ORDER_ID`.
+You can also use Telegram commands: `/orders`, `/pnl`, `/prices RKLB IONQ`, `/approve ORDER_ID`, `/reject ORDER_ID`.
 
 ## Telegram notifications
 

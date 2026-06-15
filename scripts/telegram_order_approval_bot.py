@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Telegram polling chatbot for approving/rejecting queued orders.
+"""Telegram webhook chatbot for approving/rejecting queued orders.
 
 This bot is intentionally approval-only: it never places trades. Approved orders
 are marked in config/confirmed_order_queue.json for a separate, explicitly safe
@@ -10,16 +10,26 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
 
+from check_etoro_portfolio import snapshot as portfolio_snapshot
+from check_live_rates import fetch_live_rates, resolve_symbols
 from etoro_common import ROOT, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, now_iso, require_telegram_config, send_telegram_message
 
 QUEUE_FILE = ROOT / "config" / "confirmed_order_queue.json"
 STATE_FILE = ROOT / "data" / "telegram_order_approval_bot_state.json"
+DEFAULT_WEBHOOK_HOST = "127.0.0.1"
+DEFAULT_WEBHOOK_PORT = 8080
+DEFAULT_WEBHOOK_PATH = "/telegram-order-approval"
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
 
 PENDING_STATUSES = {"pending", "pending_approval", "triggered", "signal_triggered", "awaiting_approval"}
 APPROVAL_REQUESTED_STATUS = "approval_requested"
@@ -147,6 +157,25 @@ def get_updates(offset: int | None, timeout: int) -> list[dict]:
     return resp.json().get("result", [])
 
 
+def set_webhook(url: str, *, secret: str = "", drop_pending_updates: bool = True) -> dict:
+    payload: dict[str, Any] = {
+        "url": url,
+        "allowed_updates": ["message", "callback_query"],
+        "drop_pending_updates": drop_pending_updates,
+    }
+    if secret:
+        payload["secret_token"] = secret
+    return telegram_api("setWebhook", payload)
+
+
+def delete_webhook(*, drop_pending_updates: bool = False) -> dict:
+    return telegram_api("deleteWebhook", {"drop_pending_updates": drop_pending_updates})
+
+
+def get_webhook_info() -> dict:
+    return telegram_api("getWebhookInfo", {})
+
+
 def answer_callback(callback_id: str, text: str) -> None:
     telegram_api("answerCallbackQuery", {"callback_query_id": callback_id, "text": text, "show_alert": False})
 
@@ -180,25 +209,110 @@ def authorized_chat(chat_id: Any) -> bool:
     return str(chat_id) == str(TELEGRAM_CHAT_ID)
 
 
+def fmt_signed_money(value: Any) -> str:
+    if value is None or value == "":
+        return "-"
+    try:
+        return f"${float(value):+,.2f}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def format_pnl_report() -> str:
+    s = portfolio_snapshot(include_pnl=True)
+    positions = s.get("positions", [])
+    lines = [
+        "📊 Portfolio P&L",
+        f"Net value: ${float(s.get('net_value_estimate') or 0):,.2f}",
+        f"Cash: ${float(s.get('cash') or 0):,.2f} ({float(s.get('cash_weight_pct') or 0):.2f}%)",
+        f"Invested: ${float(s.get('invested') or 0):,.2f} ({float(s.get('invested_weight_pct') or 0):.2f}%)",
+        f"Unrealized P&L: {fmt_signed_money(s.get('unrealized_pnl'))} ({float(s.get('unrealized_pnl_pct_of_invested') or 0):+.2f}% of invested)",
+        f"Updated: {s.get('timestamp', '-')}",
+        "",
+        "Open positions:",
+    ]
+    if not positions:
+        lines.append("- none")
+    for p in positions:
+        lines.append(
+            f"- {str(p.get('symbol', '?')).upper()} {p.get('side', '-')} "
+            f"amount=${float(p.get('amount') or 0):,.2f} "
+            f"P&L={fmt_signed_money(p.get('pnl'))} "
+            f"open={fmt_money(p.get('open_rate'))} close={fmt_money(p.get('close_rate'))} "
+            f"SL={fmt_money(p.get('stop_loss'))} TP={fmt_money(p.get('take_profit'))}"
+        )
+    pending_orders = s.get("pending_orders", [])
+    if pending_orders:
+        lines.extend(["", "Pending orders:"])
+        for o in pending_orders:
+            lines.append(
+                f"- {str(o.get('symbol', '?')).upper()} {o.get('side', '-')} "
+                f"amount=${float(o.get('amount') or 0):,.2f} "
+                f"rate={fmt_money(o.get('rate'))} SL={fmt_money(o.get('stop_loss'))} TP={fmt_money(o.get('take_profit'))}"
+            )
+    return "\n".join(lines)[:3900]
+
+
+def parse_tickers(arg: str) -> list[str]:
+    return [x.strip().upper() for x in arg.replace(",", " ").split() if x.strip()]
+
+
+def format_live_prices(arg: str) -> str:
+    symbols = parse_tickers(arg)
+    if not symbols:
+        return "Usage: /prices TICKER [TICKER ...]"
+    if len(symbols) > 20:
+        return "Please request at most 20 tickers at a time."
+    symbol_ids = resolve_symbols(symbols)
+    data = fetch_live_rates([iid for _, iid in symbol_ids])
+    symbol_by_id = {iid: symbol for symbol, iid in symbol_ids}
+    lines = ["💹 Live eToro prices"]
+    for r in data.get("rates", []):
+        iid = int(r.get("instrumentID"))
+        bid = r.get("bid")
+        ask = r.get("ask")
+        spread = ask - bid if ask is not None and bid is not None else None
+        mid = (ask + bid) / 2 if ask is not None and bid is not None else None
+        spread_pct = spread / mid * 100 if spread is not None and mid else None
+        spread_text = fmt_money(spread)
+        if spread_pct is not None:
+            spread_text = f"{spread_text} ({spread_pct:.3f}%)"
+        lines.append(
+            f"- {symbol_by_id.get(iid, str(iid)).upper()}: "
+            f"bid={fmt_money(bid)} ask={fmt_money(ask)} spread={spread_text} "
+            f"last={fmt_money(r.get('lastExecution'))}"
+        )
+    if len(lines) == 1:
+        lines.append("No rates returned.")
+    return "\n".join(lines)[:3900]
+
+
 def process_command(text: str, rows: list[dict]) -> tuple[bool, str]:
     parts = text.strip().split(maxsplit=1)
     cmd = parts[0].split("@", 1)[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
-    if cmd == "/help":
-        return False, "Commands: /orders, /approve ID, /reject ID"
-    if cmd == "/orders":
-        pending = [x for x in rows if x.get("status") in PENDING_STATUSES | {APPROVAL_REQUESTED_STATUS}]
-        if not pending:
-            return False, "No pending approval orders."
-        return False, "\n\n".join(order_summary(x) for x in pending[:10])
-    if cmd in {"/approve", "/reject"}:
-        if not arg:
-            return False, f"Usage: {cmd} ID"
-        item = find_item(rows, arg)
-        if not item:
-            return False, f"Order not found: {arg}"
-        message = set_decision(item, "approve" if cmd == "/approve" else "reject", actor="telegram-command")
-        return True, message
+    try:
+        if cmd == "/help":
+            return False, "Commands: /orders, /pnl, /prices TICKERS, /approve ID, /reject ID"
+        if cmd == "/orders":
+            pending = [x for x in rows if x.get("status") in PENDING_STATUSES | {APPROVAL_REQUESTED_STATUS}]
+            if not pending:
+                return False, "No pending approval orders."
+            return False, "\n\n".join(order_summary(x) for x in pending[:10])
+        if cmd == "/pnl":
+            return False, format_pnl_report()
+        if cmd in {"/prices", "/price"}:
+            return False, format_live_prices(arg)
+        if cmd in {"/approve", "/reject"}:
+            if not arg:
+                return False, f"Usage: {cmd} ID"
+            item = find_item(rows, arg)
+            if not item:
+                return False, f"Order not found: {arg}"
+            message = set_decision(item, "approve" if cmd == "/approve" else "reject", actor="telegram-command")
+            return True, message
+    except Exception as exc:
+        return False, f"Command failed: {exc}"
     return False, "Unknown command. Try /help"
 
 
@@ -247,13 +361,88 @@ def notify_pending(rows: list[dict], *, dry_run: bool = False) -> bool:
     return changed
 
 
+def process_webhook_update(update: dict, queue_path: Path = QUEUE_FILE) -> bool:
+    rows = load_queue(queue_path)
+    changed = process_update(update, rows)
+    if changed:
+        save_json(queue_path, rows)
+    return changed
+
+
+def notify_pending_once(queue_path: Path = QUEUE_FILE, *, dry_run: bool = False) -> bool:
+    rows = load_queue(queue_path)
+    changed = notify_pending(rows, dry_run=dry_run)
+    if changed and not dry_run:
+        save_json(queue_path, rows)
+    return changed
+
+
+def run_webhook_server(args: argparse.Namespace) -> None:
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        raise SystemExit("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in .env")
+    webhook_path = urlparse(args.webhook_path).path or DEFAULT_WEBHOOK_PATH
+    webhook_secret = args.webhook_secret or TELEGRAM_WEBHOOK_SECRET
+    queue_path = args.queue
+    queue_lock = threading.Lock()
+
+    def scanner() -> None:
+        while True:
+            try:
+                with queue_lock:
+                    notify_pending_once(queue_path, dry_run=args.dry_run)
+            except Exception as exc:
+                print(f"Pending queue scan failed: {exc}")
+            time.sleep(args.scan_interval)
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802 - stdlib handler name
+            if self.path == "/healthz":
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok\n")
+                return
+            self.send_error(404)
+
+        def do_POST(self) -> None:  # noqa: N802 - stdlib handler name
+            if urlparse(self.path).path != webhook_path:
+                self.send_error(404)
+                return
+            if webhook_secret and self.headers.get("X-Telegram-Bot-Api-Secret-Token") != webhook_secret:
+                self.send_error(403)
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                update = json.loads(self.rfile.read(length).decode("utf-8"))
+                with queue_lock:
+                    process_webhook_update(update, queue_path)
+            except Exception as exc:  # Keep Telegram from retrying malformed/local errors forever.
+                print(f"Webhook update failed: {exc}")
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"ok":false}\n')
+                return
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"ok":true}\n')
+
+        def log_message(self, fmt: str, *values: Any) -> None:
+            print(f"{self.address_string()} - {fmt % values}")
+
+    if args.scan_interval > 0:
+        threading.Thread(target=scanner, daemon=True).start()
+    server = HTTPServer((args.host, args.port), Handler)
+    print(f"Listening for Telegram webhooks on http://{args.host}:{args.port}{webhook_path}")
+    print("Health check: /healthz")
+    server.serve_forever()
+
+
 def run_once(args: argparse.Namespace) -> None:
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         raise SystemExit("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in .env")
     rows = load_queue(args.queue)
     state = load_json(args.state, {})
     changed = notify_pending(rows, dry_run=args.dry_run)
-    updates = [] if args.dry_run else get_updates(state.get("offset"), args.poll_timeout)
+    updates = [] if args.dry_run or not args.poll else get_updates(state.get("offset"), args.poll_timeout)
 
     # On first startup, do not process old Telegram backlog unless explicitly requested;
     # stale /approve commands or button clicks should not change current orders.
@@ -274,15 +463,43 @@ def run_once(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Poll Telegram for queued order approvals/rejections; never executes trades.")
+    parser = argparse.ArgumentParser(description="Telegram webhook bot for queued order approvals/rejections; never executes trades.")
     parser.add_argument("--queue", type=Path, default=QUEUE_FILE)
-    parser.add_argument("--state", type=Path, default=STATE_FILE)
-    parser.add_argument("--poll-timeout", type=int, default=25)
-    parser.add_argument("--loop", action="store_true", help="Run continuously instead of one polling pass")
-    parser.add_argument("--interval", type=float, default=2.0, help="Sleep seconds between loop passes")
+    parser.add_argument("--state", type=Path, default=STATE_FILE, help="Legacy polling offset state file")
     parser.add_argument("--dry-run", action="store_true", help="Print pending approval messages without sending/updating")
-    parser.add_argument("--process-backlog", action="store_true", help="Process existing Telegram updates on first startup instead of skipping stale backlog")
+    parser.add_argument("--webhook-server", action="store_true", help="Run the local webhook HTTP server for Cloudflare Tunnel")
+    parser.add_argument("--host", default=DEFAULT_WEBHOOK_HOST, help="Webhook server bind host")
+    parser.add_argument("--port", type=int, default=DEFAULT_WEBHOOK_PORT, help="Webhook server bind port")
+    parser.add_argument("--webhook-path", default=DEFAULT_WEBHOOK_PATH, help="Webhook URL path")
+    parser.add_argument("--webhook-secret", default="", help="Telegram webhook secret token; defaults to TELEGRAM_WEBHOOK_SECRET")
+    parser.add_argument("--scan-interval", type=float, default=30.0, help="Seconds between pending queue scans while serving webhooks; 0 disables")
+    parser.add_argument("--set-webhook", metavar="PUBLIC_HTTPS_URL", help="Register the Telegram webhook URL, then exit")
+    parser.add_argument("--delete-webhook", action="store_true", help="Delete the Telegram webhook, then exit")
+    parser.add_argument("--drop-pending-updates", action="store_true", help="Drop pending Telegram updates when setting/deleting webhook")
+    parser.add_argument("--webhook-info", action="store_true", help="Print Telegram webhook info, then exit")
+    parser.add_argument("--notify-pending", action="store_true", help="Send approval buttons for pending queued orders, then exit")
+    parser.add_argument("--poll", action="store_true", help="Legacy: use getUpdates polling instead of webhook")
+    parser.add_argument("--poll-timeout", type=int, default=25)
+    parser.add_argument("--loop", action="store_true", help="Legacy polling: run continuously instead of one polling pass")
+    parser.add_argument("--interval", type=float, default=2.0, help="Legacy polling sleep seconds between loop passes")
+    parser.add_argument("--process-backlog", action="store_true", help="Legacy polling: process existing updates on first startup")
     args = parser.parse_args()
+
+    if args.set_webhook:
+        print(json.dumps(set_webhook(args.set_webhook, secret=args.webhook_secret or TELEGRAM_WEBHOOK_SECRET, drop_pending_updates=args.drop_pending_updates), indent=2))
+        return
+    if args.delete_webhook:
+        print(json.dumps(delete_webhook(drop_pending_updates=args.drop_pending_updates), indent=2))
+        return
+    if args.webhook_info:
+        print(json.dumps(get_webhook_info(), indent=2))
+        return
+    if args.webhook_server:
+        run_webhook_server(args)
+        return
+    if args.notify_pending or not args.poll:
+        notify_pending_once(args.queue, dry_run=args.dry_run)
+        return
 
     while True:
         run_once(args)
