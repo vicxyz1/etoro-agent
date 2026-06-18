@@ -75,6 +75,10 @@ scripts/check_prices.py --no-save --json RKLB
 
 Not applicable; this is a script-based project.
 
+### Save command
+
+When the user says **"save"**, commit the current relevant changes and push them to the configured Git repository.
+
 ### Lint
 
 No linter configuration was found. If needed, run external tools manually without committing unrelated formatting changes.
