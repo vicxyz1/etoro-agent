@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 from check_live_rates import fetch_live_rates
@@ -29,9 +30,28 @@ def save_queue(path: Path, rows: list[dict]) -> None:
     path.write_text(json.dumps(rows, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def not_before_passed(item: dict) -> bool:
+    value = item.get("not_before") or item.get("not_before_et")
+    if not value:
+        return True
+    try:
+        when = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) >= when.astimezone(timezone.utc)
+
+
 def validate_limit_order(item: dict) -> list[str]:
     errors = []
-    if item.get("order_type") != "limit":
+    order_type = item.get("order_type")
+    side = str(item.get("side", "")).upper()
+    if order_type == "market_close_manual_approval":
+        if side != "CLOSE":
+            errors.append("side must be CLOSE for market_close_manual_approval")
+        return errors
+    if order_type != "limit":
         errors.append("order_type must be 'limit'")
     if item.get("limit_rate") is None:
         errors.append("limit_rate is required")
@@ -79,22 +99,32 @@ def build_message(item: dict) -> str:
     ask = item.get("current_ask")
     spread = item.get("current_spread")
     spread_pct = item.get("current_spread_pct")
+    is_close = item.get("order_type") == "market_close_manual_approval"
     parts = [
-        "🔔 Market open — approval needed for pending limit order",
+        "🔔 Approval needed for pending order",
         f"Symbol: {symbol}",
         f"Side: {side}",
-        f"Allocation: {float(item['allocation_pct']):.1f}%",
-        f"Limit price: {float(item['limit_rate']):.2f}",
-        f"SL: {float(item['stop_loss_rate']):.2f}",
-        f"TP: {float(item['take_profit_rate']):.2f}",
-        f"Leverage: {item.get('leverage', 1)}x",
+    ]
+    if item.get("allocation_pct") is not None:
+        parts.append(f"Allocation: {float(item['allocation_pct']):.1f}%")
+    if is_close:
+        parts.append("Order type: market close approval")
+    else:
+        parts.extend([
+            f"Limit price: {float(item['limit_rate']):.2f}",
+            f"SL: {float(item['stop_loss_rate']):.2f}",
+            f"TP: {float(item['take_profit_rate']):.2f}",
+            f"Leverage: {item.get('leverage', 1)}x",
+        ])
+    parts.extend([
         f"Current market value: {float(item.get('current_market_value') or 0):.2f}",
         f"Bid: {float(bid):.2f}" if bid is not None else "Bid: -",
         f"Ask: {float(ask):.2f}" if ask is not None else "Ask: -",
         f"Spread: {float(spread):.2f} ({float(spread_pct):.3f}%)" if spread is not None and spread_pct is not None else "Spread: -",
         f"Rate timestamp: {item.get('rate_date') or '-'}",
+        f"Reason: {item.get('reason')}" if item.get("reason") else "Reason: -",
         "No order was executed automatically. Reply using the approval buttons from the Telegram approval bot.",
-    ]
+    ])
     return "\n".join(parts)
 
 
@@ -111,8 +141,10 @@ def notify_item(item: dict, *, dry_run: bool = False) -> tuple[bool, str]:
     market = get_live_market_data(quote)
     if not quote.get("exchange_open"):
         return False, f"{symbol}: market not open; no notification sent"
-    if not quote.get("buy_enabled") or not quote.get("tradable"):
-        return False, f"{symbol}: not currently tradable/buy-enabled; no notification sent"
+    if not quote.get("tradable"):
+        return False, f"{symbol}: not currently tradable; no notification sent"
+    if item.get("order_type") != "market_close_manual_approval" and not quote.get("buy_enabled"):
+        return False, f"{symbol}: not currently buy-enabled; no notification sent"
 
     item.update(market)
     message = build_message(item)
@@ -138,6 +170,9 @@ def main() -> None:
     changed = False
     for item in rows:
         if item.get("status") not in NOTIFIABLE_STATUSES:
+            continue
+        if not not_before_passed(item):
+            print(f"{item.get('symbol', '?')}: scheduled for {item.get('not_before') or item.get('not_before_et')}; no notification yet")
             continue
         did_change, message = notify_item(item, dry_run=args.dry_run)
         changed = changed or did_change

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 import threading
@@ -22,7 +23,7 @@ import requests
 
 from check_etoro_portfolio import snapshot as portfolio_snapshot
 from check_live_rates import fetch_live_rates, resolve_symbols
-from etoro_common import ROOT, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, now_iso, require_telegram_config, send_telegram_message
+from etoro_common import ROOT, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, api_get, now_iso, require_telegram_config, send_telegram_message
 
 QUEUE_FILE = ROOT / "config" / "confirmed_order_queue.json"
 STATE_FILE = ROOT / "data" / "telegram_order_approval_bot_state.json"
@@ -287,18 +288,205 @@ def format_live_prices(arg: str) -> str:
     return "\n".join(lines)[:3900]
 
 
+def compact_price(value: Any) -> str:
+    if value is None or value == "":
+        return "-"
+    try:
+        return f"{float(value):.2f}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def live_order_rows() -> list[dict]:
+    """Return simplified live eToro position/order rows for /orders.
+
+    This is read-only. It combines open positions, pending open orders, and
+    pending close orders from the live portfolio endpoints.
+    """
+    s = portfolio_snapshot(include_pnl=True)
+    by_position = {str(p.get("position_id")): p for p in s.get("positions", []) or []}
+    by_instrument = {str(p.get("instrument_id")): p for p in s.get("positions", []) or []}
+    out: list[dict] = []
+    for p in s.get("positions", []) or []:
+        amount = float(p.get("amount") or 0)
+        pnl = p.get("pnl")
+        out.append({
+            "source": "etoro",
+            "id": str(p.get("position_id")),
+            "type": p.get("side") or "BUY",
+            "ticker": str(p.get("symbol") or "?").upper(),
+            "price": p.get("close_rate") or p.get("open_rate"),
+            "status": "open",
+            "pnl_pct": (float(pnl) / amount * 100) if pnl is not None and amount else None,
+            "details": p,
+        })
+    for o in s.get("pending_orders", []) or []:
+        out.append({
+            "source": "etoro",
+            "id": str(o.get("order_id")),
+            "type": o.get("side") or "BUY",
+            "ticker": str(o.get("symbol") or "?").upper(),
+            "price": o.get("rate"),
+            "status": "pending",
+            "pnl_pct": None,
+            "details": o,
+        })
+
+    try:
+        cp = api_get("/trading/info/real/pnl").get("clientPortfolio", {})
+    except Exception:
+        cp = {}
+    for o in cp.get("ordersForClose", []) or []:
+        pos = by_position.get(str(o.get("positionID"))) or by_instrument.get(str(o.get("instrumentID"))) or {}
+        amount = float(pos.get("amount") or 0)
+        pnl = pos.get("pnl")
+        out.append({
+            "source": "etoro",
+            "id": str(o.get("orderID")),
+            "type": "SELL",
+            "ticker": str(pos.get("symbol") or o.get("instrumentID") or "?").upper(),
+            "price": pos.get("close_rate") or pos.get("open_rate") or o.get("rate"),
+            "status": "pending_close",
+            "pnl_pct": (float(pnl) / amount * 100) if pnl is not None and amount else None,
+            "details": o,
+        })
+    return out
+
+
+def queued_order_rows(rows: list[dict]) -> list[dict]:
+    out: list[dict] = []
+    for item in rows:
+        out.append({
+            "source": "queue",
+            "id": str(item.get("id") or item.get("order_id") or item.get("etoro_order_id") or "-"),
+            "type": str(item.get("side") or item.get("transaction") or "BUY").upper(),
+            "ticker": str(item.get("symbol") or "?").upper(),
+            "price": item.get("limit_rate", item.get("trigger_rate", item.get("current_market_value"))),
+            "status": str(item.get("status") or "-"),
+            "details": item,
+        })
+    return out
+
+
+ID_COL_WIDTH = 34
+
+
+def short_id(value: Any) -> str:
+    return str(value or "-")
+
+
+def fmt_pct(value: Any) -> str:
+    if value is None or value == "":
+        return "-"
+    try:
+        return f"{float(value):+.2f}%"
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def order_table(order_rows: list[dict], *, include_pnl: bool = False) -> str:
+    lines = []
+    if include_pnl:
+        lines.extend([
+            f"{'ID':<{ID_COL_WIDTH}} {'SIDE':<5} {'TICKER':<6} {'PRICE':>9} {'STATUS':<15} {'P&L':>8}",
+            f"{'-' * ID_COL_WIDTH} {'-' * 5} {'-' * 6} {'-' * 9} {'-' * 15} {'-' * 8}",
+        ])
+    else:
+        lines.extend([
+            f"{'ID':<{ID_COL_WIDTH}} {'SIDE':<5} {'TICKER':<6} {'PRICE':>9} {'STATUS':<22}",
+            f"{'-' * ID_COL_WIDTH} {'-' * 5} {'-' * 6} {'-' * 9} {'-' * 22}",
+        ])
+    for row in order_rows:
+        base = (
+            f"{short_id(row.get('id')):<{ID_COL_WIDTH}} "
+            f"{str(row.get('type') or '-')[:5]:<5} "
+            f"{str(row.get('ticker') or '-')[:6]:<6} "
+            f"{compact_price(row.get('price')):>9} "
+        )
+        if include_pnl:
+            lines.append(base + f"{str(row.get('status') or '-')[:15]:<15} {fmt_pct(row.get('pnl_pct')):>8}")
+        else:
+            lines.append(base + f"{str(row.get('status') or '-')[:22]:<22}")
+    content = chr(10).join(lines)
+    if len(content) > 3800:
+        content = content[:3770] + "\n… truncated"
+    return f"<pre>{html.escape(content)}</pre>"
+
+
+def all_order_rows(queue_rows: list[dict]) -> list[dict]:
+    live = live_order_rows()
+    queued = queued_order_rows(queue_rows)
+    seen = {("etoro", r.get("id")) for r in live}
+    deduped_queue = [r for r in queued if not (r.get("source") == "queue" and ("etoro", str(r.get("details", {}).get("etoro_order_id"))) in seen)]
+    status_rank = {
+        "pending_close": 0,
+        "pending": 1,
+        "pending_approval": 2,
+        "approval_requested": 3,
+        "open": 4,
+        "approved": 5,
+        "confirmed": 6,
+        "confirmed_notify_only": 7,
+        "executed_manual": 8,
+        "submitted": 9,
+        "closed": 10,
+        "cancelled": 11,
+        "rejected": 12,
+    }
+    return sorted(live + deduped_queue, key=lambda x: (status_rank.get(str(x.get("status", "")).lower(), 50), str(x.get("id"))))
+
+
+def find_order_detail(identifier: str, queue_rows: list[dict]) -> dict | None:
+    ident = str(identifier).strip()
+    for row in all_order_rows(queue_rows):
+        detail = row.get("details") or {}
+        candidates = {
+            str(row.get("id") or ""),
+            str(detail.get("id") or ""),
+            str(detail.get("order_id") or detail.get("orderID") or ""),
+            str(detail.get("position_id") or detail.get("positionID") or ""),
+            str(detail.get("etoro_order_id") or ""),
+        }
+        if ident in candidates:
+            return row
+    return None
+
+
 def process_command(text: str, rows: list[dict]) -> tuple[bool, str]:
     parts = text.strip().split(maxsplit=1)
     cmd = parts[0].split("@", 1)[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
     try:
         if cmd == "/help":
-            return False, "Commands: /orders, /pnl, /prices TICKERS, /approve ID, /reject ID"
+            return False, "Commands: /orders [status], /order ID, /pnl, /prices TICKERS, /approve ID, /reject ID"
         if cmd == "/orders":
-            pending = [x for x in rows if x.get("status") in PENDING_STATUSES | {APPROVAL_REQUESTED_STATUS}]
-            if not pending:
-                return False, "No pending approval orders."
-            return False, "\n\n".join(order_summary(x) for x in pending[:10])
+            status_filter = arg.lower().strip() if arg else ""
+            combined = all_order_rows(rows)
+            filtered = [x for x in combined if str(x.get("status", "")).lower() == status_filter] if status_filter else combined
+            if not filtered:
+                known = sorted({str(x.get("status", "-")) for x in combined})
+                return False, f"No orders with status '{status_filter}'. Known statuses: {', '.join(known)}"
+            live = [x for x in filtered if x.get("source") == "etoro"]
+            queued = [x for x in filtered if x.get("source") == "queue"]
+            parts = [f"Orders status={status_filter} ({len(filtered)}):" if status_filter else f"Orders ({len(filtered)}):"]
+            if live:
+                parts.append("\nEtoro live:")
+                parts.append(order_table(live[:30], include_pnl=True))
+            if queued:
+                parts.append("\nQueued/local:")
+                parts.append(order_table(queued[:30]))
+            return False, "\n".join(parts)[:3900]
+        if cmd == "/order":
+            if not arg:
+                return False, "Usage: /order ID"
+            row = find_order_detail(arg, rows)
+            if not row:
+                return False, f"Order not found: {arg}"
+            summary = order_table([row], include_pnl=row.get("source") == "etoro")
+            details = json.dumps(row.get("details") or {}, indent=2, sort_keys=True, default=str)
+            if len(details) > 2500:
+                details = details[:2470] + "\n… truncated"
+            return False, summary + "\n\nDetails:\n<pre>" + html.escape(details) + "</pre>"
         if cmd == "/pnl":
             return False, format_pnl_report()
         if cmd in {"/prices", "/price"}:
@@ -349,7 +537,7 @@ def process_update(update: dict, rows: list[dict]) -> bool:
         if not authorized_chat(chat_id):
             return False
         changed, reply = process_command(text, rows)
-        send_telegram_message(reply)
+        send_telegram_message(reply, parse_mode="HTML" if "<pre>" in reply else None)
     return changed
 
 
@@ -430,7 +618,10 @@ def run_webhook_server(args: argparse.Namespace) -> None:
 
     if args.scan_interval > 0:
         threading.Thread(target=scanner, daemon=True).start()
-    server = HTTPServer((args.host, args.port), Handler)
+    class ReusableHTTPServer(HTTPServer):
+        allow_reuse_address = True
+
+    server = ReusableHTTPServer((args.host, args.port), Handler)
     print(f"Listening for Telegram webhooks on http://{args.host}:{args.port}{webhook_path}")
     print("Health check: /healthz")
     server.serve_forever()

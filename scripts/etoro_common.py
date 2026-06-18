@@ -73,7 +73,7 @@ def require_telegram_config() -> tuple[str, str]:
     return TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 
 
-def send_telegram_message(text: str, *, disable_web_page_preview: bool = True, reply_markup: dict | None = None) -> dict:
+def send_telegram_message(text: str, *, disable_web_page_preview: bool = True, reply_markup: dict | None = None, parse_mode: str | None = None) -> dict:
     """Send a Telegram bot message using TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID from .env."""
     token, chat_id = require_telegram_config()
     url = f"https://api.telegram.org/bot{token}/sendMessage"
@@ -84,6 +84,8 @@ def send_telegram_message(text: str, *, disable_web_page_preview: bool = True, r
     }
     if reply_markup is not None:
         payload["reply_markup"] = reply_markup
+    if parse_mode is not None:
+        payload["parse_mode"] = parse_mode
     resp = requests.post(url, json=payload, timeout=30)
     if resp.status_code >= 400:
         raise RuntimeError(f"Telegram sendMessage failed: HTTP {resp.status_code}: {resp.text[:500]}")

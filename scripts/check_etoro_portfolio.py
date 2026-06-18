@@ -164,7 +164,13 @@ def compact_order(row: dict, instruments: dict[int, dict], total: float, scale: 
 def compact_position(row: dict, instruments: dict[int, dict], total: float, scale: float) -> dict:
     iid = row.get("instrumentID") or row.get("instrumentId") or row.get("InstrumentID")
     amt = amount(row)
+    unrealized = row.get("unrealizedPnL") or {}
     pnl = row_get(row, "pnL", "pnl", "profit")
+    if pnl is None:
+        pnl = row_get(unrealized, "pnL", "pnl", "profit")
+    close_rate = row_get(row, "closeRate", "currentRate")
+    if close_rate is None:
+        close_rate = row_get(unrealized, "closeRate", "currentRate")
     return {
         "position_id": row_get(row, "positionID", "positionId"),
         "symbol": symbol_for(iid, instruments),
@@ -182,7 +188,7 @@ def compact_position(row: dict, instruments: dict[int, dict], total: float, scal
         "opened_at": row.get("openDateTime"),
         "pnl": (float(pnl) * scale) if pnl is not None else None,
         "api_virtual_pnl": pnl,
-        "close_rate": row_get(row, "closeRate", "currentRate"),
+        "close_rate": close_rate,
     }
 
 
