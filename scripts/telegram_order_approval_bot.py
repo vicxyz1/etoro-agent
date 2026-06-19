@@ -258,18 +258,81 @@ def parse_tickers(arg: str) -> list[str]:
     return [x.strip().upper() for x in arg.replace(",", " ").split() if x.strip()]
 
 
-def format_live_prices(arg: str) -> str:
+def queue_item_is_active(item: dict) -> bool:
+    status = str(item.get("status") or "").lower()
+    return status not in {"cancelled", "canceled", "rejected", "closed", "executed_manual"}
+
+
+def default_price_instruments(queue_rows: list[dict] | None) -> tuple[list[tuple[str, int]], dict[str, set[str]]]:
+    """Return portfolio + active local queue instruments for bare /prices."""
+    symbol_ids: list[tuple[str, int]] = []
+    sources_by_symbol: dict[str, set[str]] = {}
+
+    def add_source(symbol: Any, source: str) -> None:
+        if symbol:
+            sources_by_symbol.setdefault(str(symbol).upper(), set()).add(source)
+
+    s = portfolio_snapshot(include_pnl=True)
+    for p in s.get("positions", []) or []:
+        symbol = str(p.get("symbol") or "?").upper()
+        iid = p.get("instrument_id")
+        if iid is not None:
+            symbol_ids.append((symbol, int(iid)))
+        add_source(symbol, "portfolio")
+    for o in s.get("pending_orders", []) or []:
+        symbol = str(o.get("symbol") or "?").upper()
+        iid = o.get("instrument_id")
+        if iid is not None:
+            symbol_ids.append((symbol, int(iid)))
+        add_source(symbol, "portfolio-order")
+
+    queue_symbols_to_resolve: list[str] = []
+    for item in queue_rows or []:
+        if not queue_item_is_active(item):
+            continue
+        symbol = str(item.get("symbol") or "").upper().strip()
+        if not symbol:
+            continue
+        iid = item.get("instrument_id") or item.get("instrumentID") or item.get("InstrumentID")
+        if iid is not None:
+            symbol_ids.append((symbol, int(iid)))
+        else:
+            queue_symbols_to_resolve.append(symbol)
+        add_source(symbol, "queue")
+
+    if queue_symbols_to_resolve:
+        symbol_ids.extend(resolve_symbols(sorted(set(queue_symbols_to_resolve))))
+
+    # De-duplicate by instrument ID while preserving order.
+    seen: set[int] = set()
+    deduped: list[tuple[str, int]] = []
+    for symbol, iid in symbol_ids:
+        if iid in seen:
+            continue
+        deduped.append((symbol, iid))
+        seen.add(iid)
+    return deduped, sources_by_symbol
+
+
+def format_live_prices(arg: str, queue_rows: list[dict] | None = None) -> str:
     symbols = parse_tickers(arg)
-    if not symbols:
-        return "Usage: /prices TICKER [TICKER ...]"
-    if len(symbols) > 20:
-        return "Please request at most 20 tickers at a time."
-    symbol_ids = resolve_symbols(symbols)
+    sources_by_symbol: dict[str, set[str]] = {}
+    if symbols:
+        if len(symbols) > 20:
+            return "Please request at most 20 tickers at a time."
+        symbol_ids = resolve_symbols(symbols)
+    else:
+        symbol_ids, sources_by_symbol = default_price_instruments(queue_rows)
+        if len(symbol_ids) > 100:
+            return "Portfolio/local queue has more than 100 instruments; request specific tickers."
+        if not symbol_ids:
+            return "No portfolio or active local queue instruments found. Usage: /prices TICKER [TICKER ...]"
     data = fetch_live_rates([iid for _, iid in symbol_ids])
     symbol_by_id = {iid: symbol for symbol, iid in symbol_ids}
-    lines = ["💹 Live eToro prices"]
+    lines = ["💹 Live eToro prices" if symbols else "💹 Live eToro prices (portfolio + active local queue)"]
     for r in data.get("rates", []):
         iid = int(r.get("instrumentID"))
+        symbol = symbol_by_id.get(iid, str(iid)).upper()
         bid = r.get("bid")
         ask = r.get("ask")
         spread = ask - bid if ask is not None and bid is not None else None
@@ -278,10 +341,14 @@ def format_live_prices(arg: str) -> str:
         spread_text = fmt_money(spread)
         if spread_pct is not None:
             spread_text = f"{spread_text} ({spread_pct:.3f}%)"
+        source_text = ""
+        sources = sorted(sources_by_symbol.get(symbol, set()))
+        if sources:
+            source_text = f" [{', '.join(sources)}]"
         lines.append(
-            f"- {symbol_by_id.get(iid, str(iid)).upper()}: "
+            f"- {symbol}: "
             f"bid={fmt_money(bid)} ask={fmt_money(ask)} spread={spread_text} "
-            f"last={fmt_money(r.get('lastExecution'))}"
+            f"last={fmt_money(r.get('lastExecution'))}{source_text}"
         )
     if len(lines) == 1:
         lines.append("No rates returned.")
@@ -310,23 +377,32 @@ def live_order_rows() -> list[dict]:
     for p in s.get("positions", []) or []:
         amount = float(p.get("amount") or 0)
         pnl = p.get("pnl")
+        price = p.get("close_rate") or p.get("open_rate")
         out.append({
             "source": "etoro",
             "id": str(p.get("position_id")),
             "type": p.get("side") or "BUY",
             "ticker": str(p.get("symbol") or "?").upper(),
-            "price": p.get("close_rate") or p.get("open_rate"),
+            "price": price,
+            "quantity": (amount / float(price)) if price and amount else None,
+            "value": amount,
             "status": "open",
             "pnl_pct": (float(pnl) / amount * 100) if pnl is not None and amount else None,
             "details": p,
         })
     for o in s.get("pending_orders", []) or []:
+        amount = float(o.get("amount") or 0)
+        price = o.get("rate")
+        quantity = o.get("units")
+        value = (float(price) * float(quantity)) if price and quantity else amount
         out.append({
             "source": "etoro",
             "id": str(o.get("order_id")),
             "type": o.get("side") or "BUY",
             "ticker": str(o.get("symbol") or "?").upper(),
-            "price": o.get("rate"),
+            "price": price,
+            "quantity": quantity,
+            "value": value,
             "status": "pending",
             "pnl_pct": None,
             "details": o,
@@ -340,12 +416,15 @@ def live_order_rows() -> list[dict]:
         pos = by_position.get(str(o.get("positionID"))) or by_instrument.get(str(o.get("instrumentID"))) or {}
         amount = float(pos.get("amount") or 0)
         pnl = pos.get("pnl")
+        price = pos.get("close_rate") or pos.get("open_rate") or o.get("rate")
         out.append({
             "source": "etoro",
             "id": str(o.get("orderID")),
             "type": "SELL",
             "ticker": str(pos.get("symbol") or o.get("instrumentID") or "?").upper(),
-            "price": pos.get("close_rate") or pos.get("open_rate") or o.get("rate"),
+            "price": price,
+            "quantity": (amount / float(price)) if price and amount else None,
+            "value": amount,
             "status": "pending_close",
             "pnl_pct": (float(pnl) / amount * 100) if pnl is not None and amount else None,
             "details": o,
@@ -353,15 +432,24 @@ def live_order_rows() -> list[dict]:
     return out
 
 
-def queued_order_rows(rows: list[dict]) -> list[dict]:
+def queued_order_rows(rows: list[dict], *, portfolio_basis: float | None = None) -> list[dict]:
     out: list[dict] = []
     for item in rows:
+        price = item.get("limit_rate", item.get("trigger_rate", item.get("current_market_value")))
+        value = item.get("amount")
+        if value is None and item.get("allocation_pct") is not None and portfolio_basis is not None:
+            value = portfolio_basis * float(item.get("allocation_pct") or 0) / 100.0
+        quantity = None
+        if price and value is not None:
+            quantity = float(value) / float(price)
         out.append({
             "source": "queue",
             "id": str(item.get("id") or item.get("order_id") or item.get("etoro_order_id") or "-"),
             "type": str(item.get("side") or item.get("transaction") or "BUY").upper(),
             "ticker": str(item.get("symbol") or "?").upper(),
-            "price": item.get("limit_rate", item.get("trigger_rate", item.get("current_market_value"))),
+            "price": price,
+            "quantity": quantity,
+            "value": value,
             "status": str(item.get("status") or "-"),
             "details": item,
         })
@@ -384,17 +472,35 @@ def fmt_pct(value: Any) -> str:
         return str(value)
 
 
+def fmt_qty(value: Any) -> str:
+    if value is None or value == "":
+        return "-"
+    try:
+        return f"{float(value):.4f}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
+def fmt_value(value: Any) -> str:
+    if value is None or value == "":
+        return "-"
+    try:
+        return f"{float(value):.2f}"
+    except (TypeError, ValueError):
+        return str(value)
+
+
 def order_table(order_rows: list[dict], *, include_pnl: bool = False) -> str:
     lines = []
     if include_pnl:
         lines.extend([
-            f"{'ID':<{ID_COL_WIDTH}} {'SIDE':<5} {'TICKER':<6} {'PRICE':>9} {'STATUS':<15} {'P&L':>8}",
-            f"{'-' * ID_COL_WIDTH} {'-' * 5} {'-' * 6} {'-' * 9} {'-' * 15} {'-' * 8}",
+            f"{'ID':<{ID_COL_WIDTH}} {'SIDE':<5} {'TICKER':<6} {'PRICE':>9} {'QTY':>9} {'VALUE':>9} {'STATUS':<15} {'P&L':>8}",
+            f"{'-' * ID_COL_WIDTH} {'-' * 5} {'-' * 6} {'-' * 9} {'-' * 9} {'-' * 9} {'-' * 15} {'-' * 8}",
         ])
     else:
         lines.extend([
-            f"{'ID':<{ID_COL_WIDTH}} {'SIDE':<5} {'TICKER':<6} {'PRICE':>9} {'STATUS':<22}",
-            f"{'-' * ID_COL_WIDTH} {'-' * 5} {'-' * 6} {'-' * 9} {'-' * 22}",
+            f"{'ID':<{ID_COL_WIDTH}} {'SIDE':<5} {'TICKER':<6} {'PRICE':>9} {'QTY':>9} {'VALUE':>9} {'STATUS':<22}",
+            f"{'-' * ID_COL_WIDTH} {'-' * 5} {'-' * 6} {'-' * 9} {'-' * 9} {'-' * 9} {'-' * 22}",
         ])
     for row in order_rows:
         base = (
@@ -402,6 +508,8 @@ def order_table(order_rows: list[dict], *, include_pnl: bool = False) -> str:
             f"{str(row.get('type') or '-')[:5]:<5} "
             f"{str(row.get('ticker') or '-')[:6]:<6} "
             f"{compact_price(row.get('price')):>9} "
+            f"{fmt_qty(row.get('quantity')):>9} "
+            f"{fmt_value(row.get('value')):>9} "
         )
         if include_pnl:
             lines.append(base + f"{str(row.get('status') or '-')[:15]:<15} {fmt_pct(row.get('pnl_pct')):>8}")
@@ -415,7 +523,13 @@ def order_table(order_rows: list[dict], *, include_pnl: bool = False) -> str:
 
 def all_order_rows(queue_rows: list[dict]) -> list[dict]:
     live = live_order_rows()
-    queued = queued_order_rows(queue_rows)
+    basis = None
+    try:
+        s = portfolio_snapshot(include_pnl=True)
+        basis = float(s.get("net_value_estimate") or s.get("portfolio_basis") or 0)
+    except Exception:
+        basis = None
+    queued = queued_order_rows(queue_rows, portfolio_basis=basis)
     seen = {("etoro", r.get("id")) for r in live}
     deduped_queue = [r for r in queued if not (r.get("source") == "queue" and ("etoro", str(r.get("details", {}).get("etoro_order_id"))) in seen)]
     status_rank = {
@@ -458,7 +572,7 @@ def process_command(text: str, rows: list[dict]) -> tuple[bool, str]:
     arg = parts[1].strip() if len(parts) > 1 else ""
     try:
         if cmd == "/help":
-            return False, "Commands: /orders [status], /order ID, /pnl, /prices TICKERS, /approve ID, /reject ID"
+            return False, "Commands: /orders [status], /order ID, /pnl, /prices [TICKERS], /approve ID, /reject ID"
         if cmd == "/orders":
             status_filter = arg.lower().strip() if arg else ""
             combined = all_order_rows(rows)
@@ -490,7 +604,7 @@ def process_command(text: str, rows: list[dict]) -> tuple[bool, str]:
         if cmd == "/pnl":
             return False, format_pnl_report()
         if cmd in {"/prices", "/price"}:
-            return False, format_live_prices(arg)
+            return False, format_live_prices(arg, rows)
         if cmd in {"/approve", "/reject"}:
             if not arg:
                 return False, f"Usage: {cmd} ID"
