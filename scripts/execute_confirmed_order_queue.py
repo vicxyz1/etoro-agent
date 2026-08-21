@@ -10,14 +10,18 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from check_live_rates import fetch_live_rates
 from etoro_common import ROOT, get_symbol_quote, now_iso
 
 QUEUE_FILE = ROOT / "config" / "confirmed_order_queue.json"
 NOTIFIABLE_STATUSES = {"confirmed", "confirmed_notify_only"}
+US_REGULAR_EXCHANGES = {"NYSE", "NASDAQ"}
+NEW_YORK_TZ = ZoneInfo("America/New_York")
+MAX_RATE_AGE_MINUTES = 15
 
 
 def load_queue(path: Path) -> list[dict]:
@@ -55,8 +59,6 @@ def validate_limit_order(item: dict) -> list[str]:
         errors.append("order_type must be 'limit'")
     if item.get("limit_rate") is None:
         errors.append("limit_rate is required")
-    if item.get("stop_loss_rate") is None:
-        errors.append("stop_loss_rate is required")
     if item.get("take_profit_rate") is None:
         errors.append("take_profit_rate is required")
     return errors
@@ -92,6 +94,44 @@ def get_live_market_data(quote: dict) -> dict:
     return market
 
 
+def parse_rate_date(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def market_open_check(quote: dict, market: dict, *, now: datetime | None = None) -> tuple[bool, str]:
+    """Confirm an open market, tolerating a stale eToro exchange_open flag.
+
+    Some US stocks return fresh regular-session rates while the search endpoint
+    incorrectly reports exchange_open=false. For NYSE/Nasdaq only, fresh rates
+    during regular weekday hours are an acceptable fallback.
+    """
+    if quote.get("exchange_open"):
+        return True, "etoro_exchange_open"
+
+    exchange = str(quote.get("exchange") or "").upper()
+    if exchange not in US_REGULAR_EXCHANGES:
+        return False, "exchange_closed"
+
+    checked_at = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    ny_now = checked_at.astimezone(NEW_YORK_TZ)
+    in_regular_hours = ny_now.weekday() < 5 and time(9, 30) <= ny_now.time().replace(tzinfo=None) < time(16, 0)
+    rate_at = parse_rate_date(market.get("rate_date"))
+    rate_age_minutes = (checked_at - rate_at).total_seconds() / 60 if rate_at else None
+    fresh_rate = rate_age_minutes is not None and -1 <= rate_age_minutes <= MAX_RATE_AGE_MINUTES
+    market["rate_age_minutes"] = rate_age_minutes
+    if in_regular_hours and fresh_rate:
+        return True, "fresh_regular_session_rate"
+    return False, "exchange_closed"
+
+
 def build_message(item: dict) -> str:
     symbol = item["symbol"].upper()
     side = item.get("side", "BUY").upper()
@@ -112,7 +152,7 @@ def build_message(item: dict) -> str:
     else:
         parts.extend([
             f"Limit price: {float(item['limit_rate']):.2f}",
-            f"SL: {float(item['stop_loss_rate']):.2f}",
+            f"SL: {float(item['stop_loss_rate']):.2f}" if item.get("stop_loss_rate") is not None else "SL: none",
             f"TP: {float(item['take_profit_rate']):.2f}",
             f"Leverage: {item.get('leverage', 1)}x",
         ])
@@ -139,13 +179,16 @@ def notify_item(item: dict, *, dry_run: bool = False) -> tuple[bool, str]:
 
     quote = get_symbol_quote(symbol)
     market = get_live_market_data(quote)
-    if not quote.get("exchange_open"):
-        return False, f"{symbol}: market not open; no notification sent"
     if not quote.get("tradable"):
         return False, f"{symbol}: not currently tradable; no notification sent"
     if item.get("order_type") != "market_close_manual_approval" and not quote.get("buy_enabled"):
         return False, f"{symbol}: not currently buy-enabled; no notification sent"
 
+    is_open, open_source = market_open_check(quote, market)
+    if not is_open:
+        return False, f"{symbol}: market not open or rate not fresh; no notification sent"
+
+    market["market_open_source"] = open_source
     item.update(market)
     message = build_message(item)
     print(message)

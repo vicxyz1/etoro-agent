@@ -79,6 +79,10 @@ Not applicable; this is a script-based project.
 
 When the user says **"save"**, commit the current relevant changes and push them to the configured Git repository.
 
+### Telegram bot restart rule
+
+After modifying `scripts/telegram_order_approval_bot.py` or shared code used by it, restart the running Telegram approval webhook bot so changes take effect. Verify the new process is listening/running before reporting completion.
+
 ### Lint
 
 No linter configuration was found. If needed, run external tools manually without committing unrelated formatting changes.
