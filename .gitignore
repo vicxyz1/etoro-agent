@@ -2,6 +2,18 @@
 .env
 .env.*
 
+# Live trading state. Copy the *.example.json files; do not commit the copies.
+config/confirmed_order_queue.json
+config/position_price_alerts.json
+
+# Private keys and credential files
+*.pem
+*.key
+*.p12
+id_rsa
+id_ed25519
+credentials.json
+
 # Local generated data and runtime logs
 data/
 logs/

@@ -1,0 +1,35 @@
+[
+  {
+    "approval_reason": "Example threshold only. Do not close a real position from this sample.",
+    "condition": ">=",
+    "created_at": "2026-01-15T15:00:00Z",
+    "enabled": false,
+    "id": "example-aapl-above-250",
+    "message": "SAMPLE DATA. AAPL is at or above 250. Copy this file to position_price_alerts.json and set enabled to true only for alerts you want.",
+    "price": 250.0,
+    "queue_close_approval": false,
+    "symbol": "AAPL"
+  },
+  {
+    "approval_id": "example-msft-close-approval",
+    "approval_reason": "Example close-approval threshold. Disabled until you enable it on the live file.",
+    "condition": "<=",
+    "created_at": "2026-01-16T15:00:00Z",
+    "enabled": false,
+    "id": "example-msft-below-400",
+    "message": "SAMPLE DATA. MSFT is at or below 400.",
+    "price": 400.0,
+    "queue_close_approval": true,
+    "symbol": "MSFT"
+  },
+  {
+    "condition": ">",
+    "created_at": "2026-01-17T15:00:00Z",
+    "enabled": false,
+    "id": "example-spy-above-600",
+    "message": "SAMPLE DATA. SPY is above 600.",
+    "price": 600.0,
+    "queue_close_approval": false,
+    "symbol": "SPY"
+  }
+]

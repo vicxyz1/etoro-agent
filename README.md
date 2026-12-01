@@ -23,6 +23,15 @@ TELEGRAM_BOT_TOKEN='your-telegram-bot-token'
 TELEGRAM_CHAT_ID='your-chat-id'
 ```
 
+Live order-queue and price-alert files stay on your machine. The scripts read only `config/confirmed_order_queue.json` and `config/position_price_alerts.json`. If either file is missing, that list is treated as empty. The example files are not loaded automatically, so sample orders are not sent for approval.
+
+```bash
+cp config/confirmed_order_queue.example.json config/confirmed_order_queue.json
+cp config/position_price_alerts.example.json config/position_price_alerts.json
+```
+
+Edit the copies before use. Sample alerts ship with `"enabled": false`. The sample queue includes one `pending_approval` row; remove it if you do not want the approval bot to offer that example order.
+
 ## Always check live eToro data
 
 Before making trade decisions, portfolio comments, rebalance suggestions, or action alerts, check current eToro data rather than relying on old snapshots or chat history.
@@ -121,7 +130,7 @@ Logs go to `logs/monitor.log`, `logs/portfolio_monitor.log`, and `logs/telegram_
 
 ## Telegram order approval chatbot
 
-The approval chatbot uses a Telegram webhook (works well behind Cloudflare Tunnel). Add Telegram config to `.env`, then add queued orders to `config/confirmed_order_queue.json` with status `pending_approval` (or `pending`, `triggered`, `signal_triggered`, `awaiting_approval`). The bot sends Approve/Reject buttons and updates the queue status to `approved` or `rejected`; it never places trades by itself.
+The approval chatbot uses a Telegram webhook (works well behind Cloudflare Tunnel). Add Telegram config to `.env`, copy `config/confirmed_order_queue.example.json` to `config/confirmed_order_queue.json`, and add queued orders with status `pending_approval` (or `pending`, `triggered`, `signal_triggered`, `awaiting_approval`). The bot sends Approve/Reject buttons and updates the queue status to `approved` or `rejected`; it never places trades by itself.
 
 Run the local webhook server:
 
