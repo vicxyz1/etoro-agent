@@ -1,191 +1,231 @@
-# eToro Agent Local Scripts
+# eToro Agent
 
-Local utilities to reduce token usage while checking live eToro prices, tracking executed trades, monitoring the live portfolio, and sending action-needed alerts.
+> **Not financial advice.** This software is a personal trading utility. It can read a live eToro account and, if you run `scripts/place_order.py --real --yes-real`, it can place real orders with real money. You use it at your own risk. Nothing here is a recommendation to buy or sell anything. Test against eToro demo or virtual mode before using a real key, and read every command before you run it.
+
+Local Python scripts for an [eToro](https://www.etoro.com/) agent portfolio. They check live prices and bid/ask rates, record trades on disk, compare the live portfolio with a strategy file, build a rebalance plan without sending it, and send Telegram alerts. Order placement is a separate, explicit command and defaults to the demo endpoint. The Telegram approval bot only records approve or reject. It does not submit trades.
+
+Licensed under the [MIT License](LICENSE). Copyright 2026 Vic (vicxyz1). The files under `docs/etoro-api/` and `docs/etoro/` are a local mirror of eToro's public API documentation and are not covered by that copyright.
+
+## Features
+
+- Live last prices, daily/weekly/monthly change, and bid/ask rates from the eToro public API.
+- Live real-portfolio positions, pending orders, and P&L. A demo P&L view is available with a flag.
+- A local trade ledger (`data/trades.jsonl`) with stop-loss and take-profit monitoring.
+- A paper-order monitor that marks simulated limit fills from Stooq, Yahoo, or eToro quotes and never sends orders.
+- Research ranking from eToro instrument metadata and Yahoo daily history. It does not trade.
+- A normalized portfolio state checked against `config/strategy.json`, and a dry-run rebalance plan from target weights.
+- Demo order entry by default, with optional fixed or trailing stop-loss and take-profit. Real orders require both `--real` and `--yes-real`.
+- Telegram messages for position open/close, positions that may need review, daily P&L, price thresholds, and market-open reminders.
+- A local Telegram webhook that shows queued orders and stores approve/reject decisions. It does not place trades.
+- Cron installers for the monitors and the approval-queue scan.
+
+## Overview
+
+`scripts/etoro_common.py` loads `.env`, then calls `https://public-api.etoro.com` with `x-api-key` and `x-user-key`. Every other script is a command-line tool on top of that module.
+
+Reads and plans stay local. `scripts/place_order.py` is the only script that submits an order. `scripts/execute_confirmed_order_queue.py` and `scripts/position_price_alerts.py` can move a local queue item to `pending_approval` and message Telegram. They stop there. `scripts/sync_real_trades.py` prints a reconciliation unless you pass both `--apply` and `--yes-update`.
+
+```text
+eToro public API
+       |
+       v
+scripts/etoro_common.py  <--- .env
+       |
+       +-- prices, rates, portfolio, P&L
+       +-- place_order.py          demo by default; real only with --real --yes-real
+       +-- local JSONL ledgers     data/
+       +-- strategy checks         config/strategy.json
+       +-- Telegram alerts and     TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID
+           approval webhook
+```
+
+`config/strategy.json` and `config/watchlist.json` are tracked starting points. Replace the symbols and limits with your own. They are not a portfolio recommendation.
+
+## Requirements
+
+- Python 3.10 or newer (`str | None` type hints).
+- The third-party package `requests`.
+- An eToro user key from Settings > Trading: https://www.etoro.com/settings/trade
+- For alerts and the approval bot: a Telegram bot token and the chat id that is allowed to use it.
+- `cron`, only if you install the schedulers. They edit the current user's crontab.
 
 ## Setup
 
-Do not commit or paste secrets into tracked files. Put the agent-portfolio key in `.env`:
-
 ```bash
-ETORO_USER_KEY='your-agent-portfolio-user-token'
-ETORO_AGENT_REAL_BUDGET_USD=200
-ETORO_AGENT_VIRTUAL_BALANCE_USD=10000
-```
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install requests
 
-The default `x-api-key` is built in from the eToro skill. Add `ETORO_API_KEY` to `.env` only if needed.
-
-Agent portfolios use a fixed virtual balance from eToro. Set `ETORO_AGENT_REAL_BUDGET_USD` to the actual amount allocated to the agent portfolio so reports show real dollars instead of the API's virtual balance scale.
-
-For Telegram notifications, add:
-
-```bash
-TELEGRAM_BOT_TOKEN='your-telegram-bot-token'
-TELEGRAM_CHAT_ID='your-chat-id'
-```
-
-Live order-queue and price-alert files stay on your machine. The scripts read only `config/confirmed_order_queue.json` and `config/position_price_alerts.json`. If either file is missing, that list is treated as empty. The example files are not loaded automatically, so sample orders are not sent for approval.
-
-```bash
+cp env.example .env
 cp config/confirmed_order_queue.example.json config/confirmed_order_queue.json
 cp config/position_price_alerts.example.json config/position_price_alerts.json
 ```
 
-Edit the copies before use. Sample alerts ship with `"enabled": false`. The sample queue includes one `pending_approval` row; remove it if you do not want the approval bot to offer that example order.
+Edit `.env`. `ETORO_USER_KEY` is the account key. Leave `ETORO_API_KEY` unset unless eToro has given you a different public application id. The built-in default is the public id published with eToro's agent-portfolio skill, not a user secret.
 
-## Always check live eToro data
+`ETORO_DEMO_KEY` is optional. `scripts/place_order.py` uses it for the demo endpoint when it is set, and otherwise uses `ETORO_USER_KEY`. Real orders always use `ETORO_USER_KEY`.
 
-Before making trade decisions, portfolio comments, rebalance suggestions, or action alerts, check current eToro data rather than relying on old snapshots or chat history.
+Agent portfolios report a virtual balance (10000 by default). Set `ETORO_AGENT_REAL_BUDGET_USD` to the dollars you actually allocated so reports can show that scale. `ETORO_AGENT_DISPLAY_SCALE` overrides the scale if you set it.
 
-Check live/current eToro prices:
+The scripts read `config/confirmed_order_queue.json` and `config/position_price_alerts.json` only. A missing file is an empty list. The `*.example.json` files are not loaded on their own, so the samples are not sent for approval. Sample alerts ship with `"enabled": false`. The sample queue includes one `pending_approval` row; delete it if you do not want the bot to offer that example. Both live files are gitignored.
 
-```bash
-scripts/check_prices.py RKLB GFS IONQ
-scripts/check_prices.py --csv RKLB,NVTS,RGTI,APLD,GFS,IONQ,DELL,IRDM
-scripts/check_prices.py --no-save --json RKLB
-```
+### Telegram
 
-This appends quote snapshots to `data/price_snapshots.jsonl` unless `--no-save` is used.
-
-Check live bid/ask rates:
-
-```bash
-scripts/check_live_rates.py SMH AMD APLD RKLB IONQ
-scripts/check_live_rates.py --strategy-id alpha-30d-2026-05-22 --no-save
-```
-
-Live bid/ask snapshots are saved to `data/live_rates.jsonl` unless `--no-save` is used.
-
-Check live portfolio positions and P&L:
-
-```bash
-scripts/check_etoro_portfolio.py --pnl
-scripts/portfolio_monitor.py --no-save --pnl
-```
-
-## Log a trade after execution
-
-```bash
-scripts/log_trade.py \
-  --symbol GFS \
-  --side BUY \
-  --allocation-pct 15 \
-  --entry-price 85.52 \
-  --stop-loss 74 \
-  --take-profit 118 \
-  --instrument-id 8593 \
-  --notes 'semi momentum'
-```
-
-Close a trade:
-
-```bash
-scripts/log_trade.py --close TRADE_ID --exit-price 92.10 --notes 'manual/take-profit/stop-loss'
-```
-
-Trades are saved in `data/trades.jsonl`.
-
-## Monitor trade evolution and live portfolio risk
-
-Local logged trade monitoring:
-
-```bash
-scripts/monitor_trades.py
-scripts/portfolio_report.py
-```
-
-Monitoring snapshots are saved to `data/trade_evolution.jsonl`.
-
-Live portfolio monitoring with Telegram notifications:
-
-```bash
-scripts/portfolio_monitor.py --notify-changes --notify-actions --pnl
-```
-
-`--notify-actions` alerts when positions may need manual review, including no stop-loss, near SL/TP, or profitable positions that may be candidates for tighter protection. Alert state is stored under `data/portfolio_action_alert_state.json` to avoid repeated duplicate messages.
-
-## Place orders with SL/TP or trailing SL
-
-New orders can use fixed or trailing stop-loss settings:
-
-```bash
-scripts/place_order.py --real --yes-real --symbol AAPL --amount 100 \
-  --stop-loss-rate 180 --take-profit-rate 230 --stop-loss-type trailing
-```
-
-Real orders require explicit `--real --yes-real`. Do not place real orders without user confirmation.
-
-Current public API docs support trailing SL when opening a new order. They do not expose a current endpoint for enabling trailing SL on an already-open position; adjust manually in eToro UI or close/reopen only after explicit confirmation.
-
-## Cron background monitor
-
-Install monitors:
-
-```bash
-scripts/install_cron_monitor.sh
-scripts/install_cron_portfolio_monitor.sh
-scripts/install_cron_telegram_notifications.sh
-```
-
-Logs go to `logs/monitor.log`, `logs/portfolio_monitor.log`, and `logs/telegram_daily_pnl.log`.
-
-## Telegram order approval chatbot
-
-The approval chatbot uses a Telegram webhook (works well behind Cloudflare Tunnel). Add Telegram config to `.env`, copy `config/confirmed_order_queue.example.json` to `config/confirmed_order_queue.json`, and add queued orders with status `pending_approval` (or `pending`, `triggered`, `signal_triggered`, `awaiting_approval`). The bot sends Approve/Reject buttons and updates the queue status to `approved` or `rejected`; it never places trades by itself.
-
-Run the local webhook server:
+1. Create a bot with [@BotFather](https://t.me/BotFather) and put the token in `TELEGRAM_BOT_TOKEN`.
+2. Message the bot, then put that chat's numeric id in `TELEGRAM_CHAT_ID`. The approval bot ignores every other chat.
+3. For button callbacks, run the local webhook and expose it with any HTTPS tunnel. The server binds to `127.0.0.1:8080` and path `/telegram-order-approval` unless you change the flags.
 
 ```bash
 scripts/telegram_order_approval_bot.py --webhook-server --host 127.0.0.1 --port 8080
-```
-
-Expose it with Cloudflare Tunnel, then register Telegram's webhook with the public HTTPS URL plus the webhook path:
-
-```bash
-# Example if your tunnel hostname is https://bot.example.com
 scripts/telegram_order_approval_bot.py --set-webhook https://bot.example.com/telegram-order-approval --drop-pending-updates
 scripts/telegram_order_approval_bot.py --webhook-info
 ```
 
-Optional webhook hardening: set `TELEGRAM_WEBHOOK_SECRET` in `.env`, pass the same value with `--webhook-secret` if not using `.env`, and re-run `--set-webhook`.
+Set `TELEGRAM_WEBHOOK_SECRET` in `.env` and run `--set-webhook` again if you want Telegram to send `X-Telegram-Bot-Api-Secret-Token`. Without a webhook, `--notify-pending` can still push approval messages, and `--poll` is a legacy `getUpdates` mode.
 
-To only scan the local queue and send approval buttons for new pending orders:
+Commands, from the authorized chat only: `/help`, `/orders [status]`, `/order ID`, `/pnl`, `/prices [TICKERS]`, `/approve ID`, `/reject ID`.
 
-```bash
-scripts/telegram_order_approval_bot.py --notify-pending
-```
+## Usage
 
-Install that local queue scan via cron once per minute:
+Prices and rates. Snapshots append under `data/` unless you pass `--no-save`.
 
 ```bash
-scripts/install_cron_order_approval_bot.sh
+scripts/check_prices.py AAPL MSFT
+scripts/check_prices.py --csv AAPL,MSFT,SPY --no-save --json
+scripts/check_live_rates.py AAPL MSFT --no-save
+scripts/check_live_rates.py --ids INSTRUMENT_ID
 ```
 
-You can also use Telegram commands: `/orders`, `/pnl`, `/prices RKLB IONQ`, `/approve ORDER_ID`, `/reject ORDER_ID`.
+`--strategy-id` on `check_live_rates.py` loads instrument ids already stored in `data/paper_orders.jsonl`.
 
-## Telegram notifications
-
-Send a daily P&L summary now:
+Portfolio and P&L:
 
 ```bash
-scripts/telegram_daily_pnl.py
+scripts/check_etoro_portfolio.py --pnl
+scripts/check_etoro_portfolio.py --demo-pnl
+scripts/portfolio_monitor.py --no-save --pnl
+scripts/agent_state.py
+scripts/agent_state.py --json
 ```
 
-Install Telegram position open/close alerts every 5 minutes plus a daily P&L summary:
+Research and planning. Neither script submits an order.
 
 ```bash
-scripts/install_cron_telegram_notifications.sh
+scripts/research_rank.py AAPL MSFT SPY
+scripts/research_rank.py --save
+scripts/build_execution_plan.py --target-json '{"AAPL":20,"MSFT":15,"CASH":65}'
 ```
 
-Current crontab may also run action-needed alerts every 5 minutes:
+`research_rank.py` with no symbols uses `config/watchlist.json`. Rankings can be appended to `data/research_rankings.jsonl` with `--save`.
+
+Local trade ledger:
 
 ```bash
-scripts/portfolio_monitor.py --notify-changes --notify-actions --pnl
+scripts/log_trade.py \
+  --symbol AAPL \
+  --side BUY \
+  --allocation-pct 10 \
+  --entry-price 180 \
+  --stop-loss 165 \
+  --take-profit 210 \
+  --instrument-id INSTRUMENT_ID \
+  --notes 'example entry'
+
+scripts/log_trade.py --close TRADE_ID --exit-price 190 --notes 'example exit'
+scripts/monitor_trades.py
+scripts/portfolio_report.py
+scripts/sync_real_trades.py
+scripts/sync_real_trades.py --apply --yes-update
 ```
 
-Logs go to `logs/portfolio_monitor.log` and `logs/telegram_daily_pnl.log`.
+`monitor_trades.py` reads open rows in `data/trades.jsonl`, fetches eToro prices, and appends `data/trade_evolution.jsonl`. `sync_real_trades.py` only prints until both `--apply` and `--yes-update` are present. Applied rows that are no longer live are marked, not deleted.
 
-View cron:
+Paper orders:
 
 ```bash
-crontab -l
+scripts/paper_strategy_monitor.py --provider stooq
+scripts/paper_strategy_monitor.py --provider etoro --strategy-id your-strategy-id
 ```
+
+Quote providers are `stooq` (default), `yahoo`, and `etoro`. This script never places an eToro order.
+
+Place an order. Demo is the default. `--dry-run` prints the payload and does not submit.
+
+```bash
+scripts/place_order.py --symbol AAPL --amount 100 \
+  --stop-loss-rate 165 --take-profit-rate 210
+
+scripts/place_order.py --dry-run --symbol AAPL --amount 100 \
+  --stop-loss-rate 165 --take-profit-rate 210 --stop-loss-type trailing
+
+scripts/place_order.py --real --yes-real --symbol AAPL --amount 100 \
+  --stop-loss-rate 165 --take-profit-rate 210
+```
+
+`--real` without `--yes-real` exits before any request. Size is one of `--amount`, `--units`, or `--contracts`. Trailing stop-loss is available when opening an order. These scripts do not change the stop on a position that is already open.
+
+Approval queue and alerts:
+
+```bash
+scripts/execute_confirmed_order_queue.py --dry-run
+scripts/position_price_alerts.py --dry-run
+scripts/market_open_price_reminder.py AAPL MSFT --dry-run
+scripts/telegram_daily_pnl.py --no-send
+scripts/telegram_order_approval_bot.py --dry-run --notify-pending
+```
+
+`execute_confirmed_order_queue.py` looks at queue rows with status `confirmed` or `confirmed_notify_only` and, when the market looks open, marks them `pending_approval`. It does not submit the order.
+
+Create an agent-portfolio user token with the owning account key. The token is hidden unless you pass `--output` or `--print-token`. Demo write is the default scope. Do not request real-write scope unless you mean to.
+
+```bash
+scripts/create_user_token.py --agent-portfolio-id PORTFOLIO_UUID --name demo-trading-key --demo-write --output /tmp/etoro-demo-token.json
+```
+
+`scripts/prepare_mrvl_smh_momentum_plan.py` is a one-off planner for a hardcoded MRVL/SMH approval list. `--json` prints it. `--write-queue` appends it to the local queue. It does not submit orders.
+
+## Cron
+
+The installers append jobs to the current user's crontab. They call `python3` from `PATH` at install time, and cron will not activate a virtualenv later. Install `requests` for that same interpreter, or point the crontab at `.venv/bin/python3` after installing.
+
+Each script prints the line it installed. Remove a job by editing `crontab -e`. A later installer can drop an earlier portfolio-monitor line if both match `scripts/portfolio_monitor.py`, so install the schedule you actually want last.
+
+| Script | Default schedule | What it runs |
+|---|---|---|
+| `scripts/install_cron_monitor.sh` | `*/5 * * * 1-5` | `monitor_trades.py` to `logs/monitor.log` |
+| `scripts/install_cron_portfolio_monitor.sh` | `*/5 * * * 1-5` | `portfolio_monitor.py` to `logs/portfolio_monitor.log` |
+| `scripts/install_cron_telegram_notifications.sh` | `*/5 * * * *` and `5 21 * * *` | `portfolio_monitor.py --notify-changes --pnl`, then `telegram_daily_pnl.py` |
+| `scripts/install_cron_order_approval_bot.sh` | `* * * * *` | `telegram_order_approval_bot.py --notify-pending` |
+
+Shell overrides, read when you run the installer, not from `.env`:
+
+- `TELEGRAM_ALERTS_CRON`
+- `TELEGRAM_DAILY_PNL_CRON`
+- `TELEGRAM_ORDER_BOT_CRON`
+
+`install_cron_telegram_notifications.sh` does not pass `--notify-actions`. Add that flag yourself if you also want alerts for a missing stop, a price within 2% of stop or target, or an open profit of at least 8%. Those defaults are flags on `portfolio_monitor.py`.
+
+Logs go to `logs/`. That directory is gitignored.
+
+## Project layout
+
+```text
+env.example                 placeholders; copy to .env
+config/strategy.json        risk limits and symbol themes
+config/watchlist.json       default research symbols
+config/*.example.json       synthetic queue and price alerts
+scripts/etoro_common.py     API client and .env loading
+scripts/*.py                commands listed above
+scripts/install_cron_*.sh   crontab installers
+data/                       local JSONL history (gitignored)
+logs/                       cron output (gitignored)
+docs/etoro-api/             mirror of eToro's public API docs
+docs/etoro/                 shorter mirrored trading notes
+.agents/skills/             agent-skill notes for the eToro API
+```
+
+Optional secret scanning: [gitleaks](https://github.com/gitleaks/gitleaks) `v8.30.1` is configured in `.pre-commit-config.yaml`. `.gitleaks.toml` extends the default rules and allowlists only eToro's published public application id. After `pip install pre-commit`, run `pre-commit install`.
+
+## License
+
+[MIT](LICENSE). Copyright 2026 Vic (vicxyz1).
