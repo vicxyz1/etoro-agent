@@ -1,0 +1,12 @@
+# Allowlist only eToro's published public application id.
+# That value is the x-api-key used by every eToro API client. It is not an
+# account user key. Do not add ETORO_USER_KEY, Telegram tokens, or other secrets.
+title = "etoro-agent"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "eToro public application id (x-api-key), published in eToro's agent-portfolio skill"
+regexTarget = "secret"
+regexes = ['''^sdgdskldFPLGfjHn1421dgnlxdGTbngdflg6290bRjslfihsjhSDsdgGHH25hjf$''']
